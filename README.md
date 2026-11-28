@@ -149,6 +149,10 @@ Persistence unit tests use **`expo-sqlite-mock`** / better-sqlite3. That backend
 
 [`@tanstack/react-query`](https://tanstack.com/query) is an in-memory cache over the repository. It does **not** talk to a network and does **not** persist its cache.
 
+When biometric authentication gates the UI (`status !== 'unlocked'`), journal query cache entries are cancelled and removed so previously fetched plaintext entries are not kept in the TanStack cache while locked. After a successful unlock, journal screens remount and fetch again from the encrypted database.
+
+Clearing the Query cache reduces plaintext exposure in that cache, but it does **not** guarantee complete process-memory erasure and does **not** close the open SQLCipher database connection.
+
 ## Manual verification (Samsung Galaxy + EAS)
 
 1. Install the EAS development build APK (`com.cariocaphil.microjournal`).
@@ -184,6 +188,7 @@ Expo Go and the development build are different apps. Journal data created in Ex
 - Unexpected plaintext DB files are refused (not migrated)
 - Jest cannot certify SQLCipher encryption
 - Some Android 12+ OEMs may still allow limited device-to-device transfers despite `allowBackup=false`
+- Biometric lock clears the TanStack Query journal cache but does not wipe all process memory or close the open database connection
 
 ## Learn more
 
