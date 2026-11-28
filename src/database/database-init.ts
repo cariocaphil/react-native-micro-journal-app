@@ -19,6 +19,34 @@ export type InitializeJournalDatabaseOptions = {
   skipSqlCipherAvailabilityCheck?: boolean;
 };
 
+/** Reads catalog pages; a constant expression is not enough to prove readability. */
+const UNKEYED_READABILITY_PROBE_SQL = 'SELECT count(*) AS n FROM sqlite_master';
+
+const RECOGNIZED_DATABASE_REJECTION = /file is encrypted or is not a database/i;
+
+type UnkeyedProbeResult =
+  | { kind: 'readable' }
+  | { kind: 'unreadable' }
+  | { kind: 'inconclusive'; cause: unknown };
+
+function isRecognizedDatabaseRejection(error: unknown): boolean {
+  if (!(error instanceof Error)) {
+    return false;
+  }
+  return RECOGNIZED_DATABASE_REJECTION.test(error.message);
+}
+
+function throwInconclusiveProbeFailure(cause: unknown): never {
+  if (cause instanceof DatabaseInitError) {
+    throw cause;
+  }
+  throw new DatabaseInitError(
+    DatabaseInitErrorCode.OpenFailed,
+    'Could not determine whether the journal database is encrypted',
+    { cause },
+  );
+}
+
 async function openEncryptedDatabase(
   keyHex: DatabaseEncryptionKeyHex,
   options: InitializeJournalDatabaseOptions,
@@ -46,12 +74,12 @@ async function openEncryptedDatabase(
 }
 
 /**
- * Proves the file requires a key: an unkeyed open must not read journal data.
+ * Opens an independent unkeyed connection and attempts to read stored catalog pages.
  * Distinct from PRAGMA cipher_version (build availability only).
  */
-async function assertDatabaseRequiresEncryptionKey(
+async function probeUnkeyedReadable(
   options: InitializeJournalDatabaseOptions,
-): Promise<void> {
+): Promise<UnkeyedProbeResult> {
   let probe: SQLiteDatabase | null = null;
   try {
     probe = await openJournalDatabase(
@@ -66,46 +94,42 @@ async function assertDatabaseRequiresEncryptionKey(
     );
 
     try {
-      await probe.getFirstAsync('SELECT 1 AS ok');
-    } catch {
-      return;
+      await probe.getFirstAsync(UNKEYED_READABILITY_PROBE_SQL);
+      return { kind: 'readable' };
+    } catch (error) {
+      if (isRecognizedDatabaseRejection(error)) {
+        return { kind: 'unreadable' };
+      }
+      return { kind: 'inconclusive', cause: error };
     }
-
-    throw new DatabaseInitError(
-      DatabaseInitErrorCode.OpenFailed,
-      'Database is readable without an encryption key; encryption was not applied',
-    );
   } catch (error) {
-    if (error instanceof DatabaseInitError) {
-      throw error;
+    if (isRecognizedDatabaseRejection(error)) {
+      return { kind: 'unreadable' };
     }
-    // Opening without a key failed — file is not plaintext-readable.
+    return { kind: 'inconclusive', cause: error };
   } finally {
     await closeDatabaseQuietly(probe);
   }
 }
 
-async function isPlaintextReadable(
+/**
+ * After a successful keyed open, proves an independent unkeyed connection cannot read pages.
+ * Unkeyed unreadability alone does not prove encryption.
+ */
+async function assertIndependentUnkeyedAccessRejected(
   options: InitializeJournalDatabaseOptions,
-): Promise<boolean> {
-  let db: SQLiteDatabase | null = null;
-  try {
-    db = await openJournalDatabase(
-      DEFAULT_DATABASE_NAME,
-      {
-        useNewConnection: true,
-        skipMigrations: true,
-        skipWal: true,
-        skipSqlCipherAvailabilityCheck: options.skipSqlCipherAvailabilityCheck,
-      },
-      options.directory,
-    );
-    await db.getFirstAsync('SELECT 1 AS ok');
-    return true;
-  } catch {
-    return false;
-  } finally {
-    await closeDatabaseQuietly(db);
+): Promise<void> {
+  const result = await probeUnkeyedReadable(options);
+  switch (result.kind) {
+    case 'unreadable':
+      return;
+    case 'readable':
+      throw new DatabaseInitError(
+        DatabaseInitErrorCode.OpenFailed,
+        'Database is readable without an encryption key; encryption was not applied',
+      );
+    case 'inconclusive':
+      throwInconclusiveProbeFailure(result.cause);
   }
 }
 
@@ -116,13 +140,12 @@ async function createFreshEncryptedDatabase(
   let db: SQLiteDatabase | null = await openEncryptedDatabase(keyHex, options);
 
   try {
-    await closeDatabaseQuietly(db);
-    db = null;
-    await assertDatabaseRequiresEncryptionKey(options);
-    db = await openEncryptedDatabase(keyHex, options);
+    // Keyed success + independent unkeyed rejection together prove encryption.
+    await assertIndependentUnkeyedAccessRejected(options);
     return db;
   } catch (error) {
     await closeDatabaseQuietly(db);
+    db = null;
     throw error;
   }
 }
@@ -139,11 +162,17 @@ export async function initializeJournalDatabase(
     return createFreshEncryptedDatabase(options);
   }
 
-  if (await isPlaintextReadable(options)) {
-    throw new DatabaseInitError(
-      DatabaseInitErrorCode.PlaintextUnsupported,
-      'An unencrypted journal database was found; refusing to open or overwrite it',
-    );
+  const plaintextProbe = await probeUnkeyedReadable(options);
+  switch (plaintextProbe.kind) {
+    case 'readable':
+      throw new DatabaseInitError(
+        DatabaseInitErrorCode.PlaintextUnsupported,
+        'An unencrypted journal database was found; refusing to open or overwrite it',
+      );
+    case 'inconclusive':
+      throwInconclusiveProbeFailure(plaintextProbe.cause);
+    case 'unreadable':
+      break;
   }
 
   const keyHex = await getExistingDatabaseKey();
