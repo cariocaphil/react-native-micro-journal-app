@@ -1,5 +1,7 @@
 import * as LocalAuthentication from 'expo-local-authentication';
 
+import i18n from '@/i18n';
+
 export type BiometricCapability =
   | { status: 'available' }
   | { status: 'unavailable'; reason: 'no_hardware' | 'not_enrolled' };
@@ -40,8 +42,8 @@ export async function getBiometricCapability(): Promise<BiometricCapability> {
 export async function authenticateWithBiometrics(): Promise<BiometricAuthResult> {
   try {
     const result = await LocalAuthentication.authenticateAsync({
-      promptMessage: 'Unlock your journal',
-      cancelLabel: 'Cancel',
+      promptMessage: i18n.t('biometric.promptMessage'),
+      cancelLabel: i18n.t('common.cancel'),
     });
 
     if (result.success) {
@@ -61,7 +63,7 @@ export async function authenticateWithBiometrics(): Promise<BiometricAuthResult>
     return { type: 'failed' };
   } catch (error) {
     const message =
-      error instanceof Error ? error.message : 'Unexpected authentication error';
+      error instanceof Error ? error.message : i18n.t('biometric.unexpectedError');
     return { type: 'error', message };
   }
 }

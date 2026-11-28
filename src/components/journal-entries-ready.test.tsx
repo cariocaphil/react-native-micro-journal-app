@@ -54,10 +54,10 @@ describe('JournalEntriesReady', () => {
 
     expect(screen.getByText('Second reflection.')).toBeTruthy();
     expect(screen.getByText('First reflection.')).toBeTruthy();
-    expect(screen.getByText('okay')).toBeTruthy();
-    expect(screen.getByText('good')).toBeTruthy();
-    expect(screen.getByText(formatEntryDate(entryTwo.createdAt))).toBeTruthy();
-    expect(screen.getByText(formatEntryDate(entryOne.createdAt))).toBeTruthy();
+    expect(screen.getByText('Okay')).toBeTruthy();
+    expect(screen.getByText('Good')).toBeTruthy();
+    expect(screen.getByText(formatEntryDate(entryTwo.createdAt, 'en'))).toBeTruthy();
+    expect(screen.getByText(formatEntryDate(entryOne.createdAt, 'en'))).toBeTruthy();
   });
 
   it('calls onPressEntry with the entry id when a card is pressed', async () => {
@@ -72,9 +72,9 @@ describe('JournalEntriesReady', () => {
       />,
     );
 
-    const formattedDate = formatEntryDate(entryOne.createdAt);
+    const formattedDate = formatEntryDate(entryOne.createdAt, 'en');
     await fireEvent.press(
-      screen.getByLabelText(`Mood good, ${formattedDate}. First reflection.`),
+      screen.getByLabelText(`Mood Good, ${formattedDate}. First reflection.`),
     );
 
     expect(onPressEntry).toHaveBeenCalledWith('entry-1');

@@ -29,9 +29,9 @@ describe('JournalEntryDetailView', () => {
       />,
     );
 
-    expect(screen.getByText('good')).toBeTruthy();
-    expect(screen.getByText(`Created ${formatEntryDate(entry.createdAt)}`)).toBeTruthy();
-    expect(screen.getByText(`Updated ${formatEntryDate(entry.updatedAt)}`)).toBeTruthy();
+    expect(screen.getByText('Good')).toBeTruthy();
+    expect(screen.getByText(`Created ${formatEntryDate(entry.createdAt, 'en')}`)).toBeTruthy();
+    expect(screen.getByText(`Updated ${formatEntryDate(entry.updatedAt, 'en')}`)).toBeTruthy();
     expect(screen.getByText('A full journal reflection.')).toBeTruthy();
   });
 

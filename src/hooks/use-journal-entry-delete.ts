@@ -5,9 +5,10 @@ import { Alert } from 'react-native';
 
 import { useReadyJournalRepository } from '@/database/journal-repository-context';
 import { normalizeEntryId } from '@/hooks/normalize-entry-id';
+import i18n from '@/i18n';
 import { journalKeys } from '@/journal/journal-query-keys';
 
-export const DELETE_ENTRY_ERROR_MESSAGE = "Couldn't delete this entry. Please try again.";
+export const DELETE_ENTRY_ERROR_MESSAGE = i18n.t('journal.errors.deleteEntry');
 
 export type UseJournalEntryDeleteResult = {
   deleteError: string | null;
@@ -88,10 +89,10 @@ export function useJournalEntryDelete(
       return;
     }
 
-    Alert.alert('Delete entry?', 'This cannot be undone.', [
-      { text: 'Cancel', style: 'cancel' },
+    Alert.alert(i18n.t('journal.delete.confirmTitle'), i18n.t('journal.delete.confirmMessage'), [
+      { text: i18n.t('common.cancel'), style: 'cancel' },
       {
-        text: 'Delete',
+        text: i18n.t('common.delete'),
         style: 'destructive',
         onPress: () => {
           void performDelete();

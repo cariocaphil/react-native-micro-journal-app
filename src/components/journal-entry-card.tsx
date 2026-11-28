@@ -1,9 +1,11 @@
 import { Pressable, StyleSheet, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 import type { JournalEntry } from '@/domain/journal/journal-entry';
 import { useTheme } from '@/hooks/use-theme';
+import { translateMoodLabel } from '@/i18n/mood-label';
 import { formatEntryDate } from '@/journal/format-entry-date';
 
 type JournalEntryCardProps = {
@@ -12,16 +14,20 @@ type JournalEntryCardProps = {
 };
 
 export function JournalEntryCard({ entry, onPress }: JournalEntryCardProps) {
+  const { t, i18n } = useTranslation();
   const theme = useTheme();
-  const formattedDate = formatEntryDate(entry.createdAt);
-  const accessibilityLabel = `Mood ${entry.mood}, ${formattedDate}. ${entry.content}`;
+  const moodLabel = translateMoodLabel(t, entry.mood);
+  const formattedDate = formatEntryDate(entry.createdAt, i18n.language);
+  const accessibilityLabel = t('a11y.entryCard', {
+    mood: moodLabel,
+    date: formattedDate,
+    content: entry.content,
+  });
 
   const body = (
     <>
       <View style={styles.metaRow}>
-        <ThemedText type="smallBold" style={styles.mood}>
-          {entry.mood}
-        </ThemedText>
+        <ThemedText type="smallBold">{moodLabel}</ThemedText>
         <ThemedText type="small" themeColor="textSecondary">
           {formattedDate}
         </ThemedText>
@@ -70,9 +76,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: Spacing.two,
-  },
-  mood: {
-    textTransform: 'capitalize',
   },
   content: {
     flexShrink: 1,

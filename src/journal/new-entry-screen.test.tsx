@@ -54,7 +54,7 @@ describe('NewEntryScreen', () => {
     await renderNewEntry(repository);
 
     await fireEvent.changeText(screen.getByLabelText('Journal entry'), 'A short reflection.');
-    await fireEvent.press(screen.getByLabelText('Mood good'));
+    await fireEvent.press(screen.getByLabelText('Mood Good'));
     await fireEvent.press(screen.getByLabelText('Save'));
 
     await waitFor(() => {

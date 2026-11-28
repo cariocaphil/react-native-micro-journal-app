@@ -1,6 +1,7 @@
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import { useBiometricAuth } from '@/auth/biometric-auth-provider';
 import { BiometricLockScreen } from '@/components/biometric-lock-screen';
@@ -9,6 +10,7 @@ import { useJournalRepositoryStatus } from '@/database/journal-repository-contex
 import { JournalRepositoryStatus } from '@/database/journal-repository-status';
 
 export function RootNavigator() {
+  const { t } = useTranslation();
   const { status } = useJournalRepositoryStatus();
   const { status: authStatus } = useBiometricAuth();
 
@@ -36,10 +38,10 @@ export function RootNavigator() {
 
   return (
     <Stack>
-      <Stack.Screen name="index" options={{ title: 'Micro Journal' }} />
-      <Stack.Screen name="new-entry" options={{ title: 'New Entry' }} />
-      <Stack.Screen name="entry/[id]/index" options={{ title: 'Entry' }} />
-      <Stack.Screen name="entry/[id]/edit" options={{ title: 'Edit Entry' }} />
+      <Stack.Screen name="index" options={{ title: t('nav.home') }} />
+      <Stack.Screen name="new-entry" options={{ title: t('nav.newEntry') }} />
+      <Stack.Screen name="entry/[id]/index" options={{ title: t('nav.entry') }} />
+      <Stack.Screen name="entry/[id]/edit" options={{ title: t('nav.editEntry') }} />
     </Stack>
   );
 }

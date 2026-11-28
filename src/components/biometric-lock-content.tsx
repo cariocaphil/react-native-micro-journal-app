@@ -1,4 +1,5 @@
 import { StyleSheet } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import type { AuthStatus } from '@/auth/biometric-auth-provider';
 import { BiometricUnlockButton } from '@/components/biometric-unlock-button';
@@ -16,11 +17,12 @@ export function BiometricLockContent({
   errorMessage,
   onUnlock,
 }: BiometricLockContentProps) {
+  const { t } = useTranslation();
+
   if (status === 'unavailable') {
     return (
       <ThemedText themeColor="textSecondary" style={styles.message}>
-        Biometric authentication is not available on this device. Enroll Face ID,
-        Touch ID, or a fingerprint in your system settings, then restart the app.
+        {t('biometric.unavailable')}
       </ThemedText>
     );
   }
@@ -30,7 +32,7 @@ export function BiometricLockContent({
   return (
     <>
       <ThemedText themeColor="textSecondary" style={styles.message}>
-        Your journal is protected. Authenticate with biometrics to continue.
+        {t('biometric.protectedMessage')}
       </ThemedText>
 
       {errorMessage ? (

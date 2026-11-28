@@ -9,18 +9,21 @@ describe('MoodSelector', () => {
     await render(<MoodSelector value="okay" onChange={jest.fn()} />);
 
     expect(screen.getByText('Mood')).toBeTruthy();
-    for (const mood of MOODS) {
-      expect(screen.getByLabelText(`Mood ${mood}`)).toBeTruthy();
-    }
-    expect(screen.getByLabelText('Mood okay')).toBeSelected();
-    expect(screen.getByLabelText('Mood good')).not.toBeSelected();
+    expect(screen.getByLabelText('Mood Great')).toBeTruthy();
+    expect(screen.getByLabelText('Mood Good')).toBeTruthy();
+    expect(screen.getByLabelText('Mood Okay')).toBeTruthy();
+    expect(screen.getByLabelText('Mood Bad')).toBeTruthy();
+    expect(screen.getByLabelText('Mood Awful')).toBeTruthy();
+    expect(MOODS).toHaveLength(5);
+    expect(screen.getByLabelText('Mood Okay')).toBeSelected();
+    expect(screen.getByLabelText('Mood Good')).not.toBeSelected();
   });
 
   it('calls onChange with the pressed mood', async () => {
     const onChange = jest.fn();
     await render(<MoodSelector value="okay" onChange={onChange} />);
 
-    await fireEvent.press(screen.getByLabelText('Mood great'));
+    await fireEvent.press(screen.getByLabelText('Mood Great'));
 
     expect(onChange).toHaveBeenCalledWith('great');
   });
@@ -37,7 +40,7 @@ describe('MoodSelector', () => {
     const onChange = jest.fn();
     await render(<MoodSelector value="okay" onChange={onChange} disabled />);
 
-    const moodButton = screen.getByLabelText('Mood good');
+    const moodButton = screen.getByLabelText('Mood Good');
     expect(moodButton).toBeDisabled();
 
     await fireEvent.press(moodButton);
