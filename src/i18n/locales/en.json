@@ -68,7 +68,12 @@
   },
   "database": {
     "openErrorTitle": "Unable to open journal",
-    "openErrorMessage": "The journal database could not be opened. Please restart the app and try again."
+    "openErrorMessage": "The journal database could not be opened. Please try again.",
+    "sqlcipherUnavailableMessage": "This app build does not include database encryption support. Install the development build and try again.",
+    "keyStoreFailedMessage": "The secure key store could not be accessed. Please try again.",
+    "missingKeyMessage": "The journal encryption key is missing, so your encrypted journal cannot be unlocked. Your data has not been deleted.",
+    "unlockFailedMessage": "The encrypted journal could not be unlocked. Your data has not been deleted.",
+    "plaintextUnsupportedMessage": "An unencrypted journal database was found on this device. It was left unchanged. Remove the old app data or reinstall the development build to continue."
   },
   "a11y": {
     "loadingEntries": "Loading entries",

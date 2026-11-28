@@ -44,7 +44,10 @@ describe('openJournalDatabase / migrations', () => {
 
       expect(filePath).toBeTruthy();
       process.env.EXPO_SQLITE_MOCK = filePath;
-      const reopened = await openJournalDatabase(filePath!, { useNewConnection: true });
+      const reopened = await openJournalDatabase(filePath!, {
+        useNewConnection: true,
+        skipSqlCipherAvailabilityCheck: true,
+      });
 
       try {
         const version = await reopened.getFirstAsync<{ user_version: number }>(
