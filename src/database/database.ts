@@ -16,9 +16,9 @@ export type OpenJournalDatabaseOptions = SQLite.SQLiteOpenOptions & {
    * Hex must already be validated.
    */
   encryptionKeyHex?: DatabaseEncryptionKeyHex;
-  /** Skip schema migrations (used during migration verification / probes). */
+  /** Skip schema migrations (used by unkeyed encryption/readability probes). */
   skipMigrations?: boolean;
-  /** Skip enabling WAL (used while folding WAL before plaintext export). */
+  /** Skip enabling WAL (used by unkeyed encryption/readability probes). */
   skipWal?: boolean;
   /** Skip SQLCipher availability check (tests only). */
   skipSqlCipherAvailabilityCheck?: boolean;

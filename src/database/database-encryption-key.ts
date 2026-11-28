@@ -75,7 +75,7 @@ export async function getExistingDatabaseKey(): Promise<DatabaseEncryptionKeyHex
 
 /**
  * Returns the existing key, or generates and stores a new one.
- * Only call for first-time database creation or plaintext→encrypted migration.
+ * Only call for first-time database creation.
  */
 export async function getOrCreateDatabaseKey(): Promise<DatabaseEncryptionKeyHex> {
   const existing = await getExistingDatabaseKey();
