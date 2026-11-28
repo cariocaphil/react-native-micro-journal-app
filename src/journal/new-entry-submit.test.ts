@@ -45,7 +45,7 @@ describe('mapCreateEntryFieldErrors', () => {
     });
   });
 
-  it('keeps the schema message for content that is too long', () => {
+  it('maps content that is too long to a friendly message', () => {
     const parsed = CreateJournalEntrySchema.safeParse({
       content: 'a'.repeat(501),
       mood: 'good',
@@ -55,8 +55,9 @@ describe('mapCreateEntryFieldErrors', () => {
       return;
     }
 
-    const fieldErrors = mapCreateEntryFieldErrors(parsed.error);
-    expect(fieldErrors.content).toBe(parsed.error.issues[0]?.message);
+    expect(mapCreateEntryFieldErrors(parsed.error)).toEqual({
+      content: 'Keep your entry to 500 characters or fewer.',
+    });
   });
 
   it('maps an invalid mood to a friendly message', () => {

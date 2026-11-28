@@ -17,17 +17,17 @@ describe('JournalEntryCard', () => {
   it('renders mood, formatted date, and content', async () => {
     await render(<JournalEntryCard entry={entry} />);
 
-    expect(screen.getByText('great')).toBeTruthy();
-    expect(screen.getByText(formatEntryDate(entry.createdAt))).toBeTruthy();
+    expect(screen.getByText('Great')).toBeTruthy();
+    expect(screen.getByText(formatEntryDate(entry.createdAt, 'en'))).toBeTruthy();
     expect(screen.getByText('A quiet morning walk.')).toBeTruthy();
   });
 
   it('exposes an accessibility summary that includes mood, date, and content', async () => {
     await render(<JournalEntryCard entry={entry} />);
 
-    const formattedDate = formatEntryDate(entry.createdAt);
+    const formattedDate = formatEntryDate(entry.createdAt, 'en');
     expect(
-      screen.getByLabelText(`Mood great, ${formattedDate}. A quiet morning walk.`),
+      screen.getByLabelText(`Mood Great, ${formattedDate}. A quiet morning walk.`),
     ).toBeTruthy();
   });
 
@@ -35,9 +35,9 @@ describe('JournalEntryCard', () => {
     const onPress = jest.fn();
     await render(<JournalEntryCard entry={entry} onPress={onPress} />);
 
-    const formattedDate = formatEntryDate(entry.createdAt);
+    const formattedDate = formatEntryDate(entry.createdAt, 'en');
     await fireEvent.press(
-      screen.getByLabelText(`Mood great, ${formattedDate}. A quiet morning walk.`),
+      screen.getByLabelText(`Mood Great, ${formattedDate}. A quiet morning walk.`),
     );
 
     expect(onPress).toHaveBeenCalledTimes(1);

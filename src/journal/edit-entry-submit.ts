@@ -4,6 +4,7 @@ import {
   type JournalEntry,
   type Mood,
 } from '@/domain/journal/journal-entry';
+import i18n from '@/i18n';
 import {
   mapCreateEntryFieldErrors,
   PERSISTENCE_ERROR_MESSAGE,
@@ -20,7 +21,7 @@ export type SubmitUpdateJournalEntryResult =
 
 export { PERSISTENCE_ERROR_MESSAGE };
 
-export const ENTRY_GONE_MESSAGE = 'This entry could not be found.';
+export const ENTRY_GONE_MESSAGE = i18n.t('journal.detail.notFound');
 
 type EditEntryFormInput = {
   content: string;

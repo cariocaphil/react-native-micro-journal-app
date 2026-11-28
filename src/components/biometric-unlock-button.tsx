@@ -1,4 +1,5 @@
 import { Pressable, StyleSheet } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
@@ -13,12 +14,13 @@ export function BiometricUnlockButton({
   isAuthenticating,
   onPress,
 }: BiometricUnlockButtonProps) {
+  const { t } = useTranslation();
   const theme = useTheme();
 
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={isAuthenticating ? 'Unlocking' : 'Unlock'}
+      accessibilityLabel={isAuthenticating ? t('a11y.unlocking') : t('a11y.unlock')}
       accessibilityState={{ disabled: isAuthenticating, busy: isAuthenticating }}
       disabled={isAuthenticating}
       onPress={onPress}
@@ -30,7 +32,7 @@ export function BiometricUnlockButton({
         },
       ]}>
       <ThemedText style={[styles.unlockLabel, { color: theme.onPrimary }]}>
-        {isAuthenticating ? 'Unlocking…' : 'Unlock'}
+        {isAuthenticating ? t('biometric.unlocking') : t('biometric.unlock')}
       </ThemedText>
     </Pressable>
   );

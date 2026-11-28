@@ -1,0 +1,90 @@
+{
+  "common": {
+    "cancel": "Cancel",
+    "save": "Save",
+    "saving": "Saving…",
+    "retry": "Retry",
+    "edit": "Edit",
+    "delete": "Delete",
+    "deleting": "Deleting…",
+    "loading": "Loading…"
+  },
+  "nav": {
+    "home": "Micro Journal",
+    "newEntry": "New Entry",
+    "entry": "Entry",
+    "editEntry": "Edit Entry"
+  },
+  "home": {
+    "title": "Micro Journal",
+    "intro": "A small space for short reflections.",
+    "empty": "No entries yet. Create your first reflection.",
+    "newEntry": "New Entry"
+  },
+  "journal": {
+    "form": {
+      "contentLabel": "Entry",
+      "contentPlaceholder": "Write a short reflection…",
+      "moodLabel": "Mood"
+    },
+    "detail": {
+      "created": "Created {{date}}",
+      "updated": "Updated {{date}}",
+      "notFound": "This entry could not be found."
+    },
+    "delete": {
+      "confirmTitle": "Delete entry?",
+      "confirmMessage": "This cannot be undone."
+    },
+    "errors": {
+      "loadEntries": "Couldn't load your entries. Please try again.",
+      "loadEntry": "Couldn't load this entry. Please try again.",
+      "saveEntry": "Couldn't save your entry. Please try again.",
+      "deleteEntry": "Couldn't delete this entry. Please try again."
+    }
+  },
+  "validation": {
+    "contentRequired": "Enter a journal entry.",
+    "contentTooLong": "Keep your entry to {{max}} characters or fewer.",
+    "moodRequired": "Select a mood."
+  },
+  "moods": {
+    "great": "Great",
+    "good": "Good",
+    "okay": "Okay",
+    "bad": "Bad",
+    "awful": "Awful"
+  },
+  "biometric": {
+    "lockedTitle": "Journal locked",
+    "protectedMessage": "Your journal is protected. Authenticate with biometrics to continue.",
+    "unavailable": "Biometric authentication is not available on this device. Enroll Face ID, Touch ID, or a fingerprint in your system settings, then restart the app.",
+    "promptMessage": "Unlock your journal",
+    "unlock": "Unlock",
+    "unlocking": "Unlocking…",
+    "cancelled": "Authentication was cancelled. Try again to unlock.",
+    "failed": "Authentication failed. Try again to unlock.",
+    "unexpectedError": "Unexpected authentication error"
+  },
+  "database": {
+    "openErrorTitle": "Unable to open journal",
+    "openErrorMessage": "The journal database could not be opened. Please restart the app and try again."
+  },
+  "a11y": {
+    "loadingEntries": "Loading entries",
+    "loadingEntry": "Loading entry",
+    "journalEntry": "Journal entry",
+    "moodOption": "Mood {{mood}}",
+    "entryCard": "Mood {{mood}}, {{date}}. {{content}}",
+    "editEntry": "Edit entry",
+    "deleteEntry": "Delete entry",
+    "deleting": "Deleting",
+    "saving": "Saving",
+    "newEntry": "New Entry",
+    "retry": "Retry",
+    "cancel": "Cancel",
+    "save": "Save",
+    "unlock": "Unlock",
+    "unlocking": "Unlocking"
+  }
+}

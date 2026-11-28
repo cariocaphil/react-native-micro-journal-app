@@ -1,4 +1,5 @@
 import { router } from 'expo-router';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -12,17 +13,18 @@ import { JournalEntriesStatus } from '@/hooks/journal-entries-status';
 import { useJournalEntries } from '@/hooks/use-journal-entries';
 
 export default function HomeScreen() {
+  const { t } = useTranslation();
   const { entries, status, refreshError, reload } = useJournalEntries();
 
   return (
     <ThemedView style={styles.container}>
       <SafeAreaView edges={['bottom', 'left', 'right']} style={styles.safeArea}>
         <ThemedText type="subtitle" accessibilityRole="header">
-          Micro Journal
+          {t('home.title')}
         </ThemedText>
 
         <ThemedText themeColor="textSecondary" style={styles.intro}>
-          A small space for short reflections.
+          {t('home.intro')}
         </ThemedText>
 
         {status === JournalEntriesStatus.Loading ? <JournalEntriesLoading /> : null}

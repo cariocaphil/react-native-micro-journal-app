@@ -1,19 +1,22 @@
 import { StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useTranslation } from 'react-i18next';
 
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
 
 export function JournalDatabaseErrorScreen() {
+  const { t } = useTranslation();
+
   return (
     <ThemedView style={styles.container}>
       <SafeAreaView style={styles.safeArea}>
         <ThemedText accessibilityRole="header" type="subtitle">
-          Unable to open journal
+          {t('database.openErrorTitle')}
         </ThemedText>
         <ThemedText themeColor="textSecondary" style={styles.message}>
-          The journal database could not be opened. Please restart the app and try again.
+          {t('database.openErrorMessage')}
         </ThemedText>
       </SafeAreaView>
     </ThemedView>

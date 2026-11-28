@@ -1,10 +1,12 @@
 import { Pressable, StyleSheet, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import { FormFieldError } from '@/components/form-field-error';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 import { MOODS, type Mood } from '@/domain/journal/journal-entry';
 import { useTheme } from '@/hooks/use-theme';
+import { translateMoodLabel } from '@/i18n/mood-label';
 
 type MoodSelectorProps = {
   value: Mood;
@@ -19,22 +21,24 @@ export function MoodSelector({
   errorMessage,
   disabled = false,
 }: MoodSelectorProps) {
+  const { t } = useTranslation();
   const theme = useTheme();
 
   return (
     <>
       <ThemedText type="smallBold" style={styles.label}>
-        Mood
+        {t('journal.form.moodLabel')}
       </ThemedText>
       <View style={styles.moodRow}>
         {MOODS.map((option) => {
           const selected = option === value;
+          const moodLabel = translateMoodLabel(t, option);
           return (
             <Pressable
               key={option}
               accessibilityRole="button"
               accessibilityState={{ selected, disabled }}
-              accessibilityLabel={`Mood ${option}`}
+              accessibilityLabel={t('a11y.moodOption', { mood: moodLabel })}
               disabled={disabled}
               onPress={() => onChange(option)}
               style={({ pressed }) => [
@@ -47,7 +51,7 @@ export function MoodSelector({
               ]}>
               <ThemedText
                 style={[styles.moodLabel, { color: selected ? theme.onPrimary : theme.text }]}>
-                {option}
+                {moodLabel}
               </ThemedText>
             </Pressable>
           );
@@ -81,6 +85,5 @@ const styles = StyleSheet.create({
     fontSize: 14,
     lineHeight: 20,
     fontWeight: 600,
-    textTransform: 'capitalize',
   },
 });

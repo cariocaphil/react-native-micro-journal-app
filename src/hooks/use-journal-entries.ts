@@ -3,9 +3,10 @@ import { useQuery } from '@tanstack/react-query';
 import { useReadyJournalRepository } from '@/database/journal-repository-context';
 import type { JournalEntry } from '@/domain/journal/journal-entry';
 import { JournalEntriesStatus } from '@/hooks/journal-entries-status';
+import i18n from '@/i18n';
 import { journalKeys } from '@/journal/journal-query-keys';
 
-export const LOAD_ENTRIES_ERROR_MESSAGE = "Couldn't load your entries. Please try again.";
+export const LOAD_ENTRIES_ERROR_MESSAGE = i18n.t('journal.errors.loadEntries');
 
 export type UseJournalEntriesResult = {
   entries: JournalEntry[];

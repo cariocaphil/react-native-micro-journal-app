@@ -1,4 +1,5 @@
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
@@ -15,13 +16,14 @@ type JournalEntryLoadStateProps = {
 };
 
 export function JournalEntryLoadState({ status, reload }: JournalEntryLoadStateProps) {
+  const { t } = useTranslation();
   const theme = useTheme();
 
   if (status === JournalEntryDetailStatus.Loading) {
     return (
-      <View style={styles.centeredState} accessibilityLabel="Loading entry">
+      <View style={styles.centeredState} accessibilityLabel={t('a11y.loadingEntry')}>
         <ActivityIndicator color={theme.primary} />
-        <ThemedText themeColor="textSecondary">Loading…</ThemedText>
+        <ThemedText themeColor="textSecondary">{t('common.loading')}</ThemedText>
       </View>
     );
   }
@@ -29,7 +31,7 @@ export function JournalEntryLoadState({ status, reload }: JournalEntryLoadStateP
   if (status === JournalEntryDetailStatus.NotFound) {
     return (
       <View style={styles.centeredState}>
-        <ThemedText themeColor="textSecondary">This entry could not be found.</ThemedText>
+        <ThemedText themeColor="textSecondary">{t('journal.detail.notFound')}</ThemedText>
       </View>
     );
   }
@@ -39,13 +41,13 @@ export function JournalEntryLoadState({ status, reload }: JournalEntryLoadStateP
       <ThemedText themeColor="error">{LOAD_ENTRY_ERROR_MESSAGE}</ThemedText>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel="Retry"
+        accessibilityLabel={t('a11y.retry')}
         onPress={reload}
         style={({ pressed }) => [
           styles.secondaryButton,
           { borderColor: theme.border, opacity: pressed ? 0.85 : 1 },
         ]}>
-        <ThemedText type="smallBold">Retry</ThemedText>
+        <ThemedText type="smallBold">{t('common.retry')}</ThemedText>
       </Pressable>
     </View>
   );

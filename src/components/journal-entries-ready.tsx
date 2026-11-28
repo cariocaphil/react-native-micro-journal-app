@@ -1,4 +1,5 @@
 import { FlatList, Pressable, StyleSheet, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import { JournalEntryCard } from '@/components/journal-entry-card';
 import { ThemedText } from '@/components/themed-text';
@@ -21,6 +22,7 @@ export function JournalEntriesReady({
   onNewEntry,
   onPressEntry,
 }: JournalEntriesReadyProps) {
+  const { t } = useTranslation();
   const theme = useTheme();
 
   function renderEntry({ item }: { item: JournalEntry }) {
@@ -40,11 +42,11 @@ export function JournalEntriesReady({
           </ThemedText>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Retry"
+            accessibilityLabel={t('a11y.retry')}
             onPress={onRetry}
             style={({ pressed }) => [{ opacity: pressed ? 0.85 : 1 }]}>
             <ThemedText type="smallBold" themeColor="primary">
-              Retry
+              {t('common.retry')}
             </ThemedText>
           </Pressable>
         </View>
@@ -52,7 +54,7 @@ export function JournalEntriesReady({
 
       {entries.length === 0 ? (
         <ThemedText themeColor="textSecondary" style={styles.emptyState}>
-          No entries yet. Create your first reflection.
+          {t('home.empty')}
         </ThemedText>
       ) : (
         <FlatList
@@ -67,13 +69,15 @@ export function JournalEntriesReady({
 
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel="New Entry"
+        accessibilityLabel={t('a11y.newEntry')}
         onPress={onNewEntry}
         style={({ pressed }) => [
           styles.cta,
           { backgroundColor: theme.primary, opacity: pressed ? 0.85 : 1 },
         ]}>
-        <ThemedText style={[styles.ctaLabel, { color: theme.onPrimary }]}>New Entry</ThemedText>
+        <ThemedText style={[styles.ctaLabel, { color: theme.onPrimary }]}>
+          {t('home.newEntry')}
+        </ThemedText>
       </Pressable>
     </>
   );

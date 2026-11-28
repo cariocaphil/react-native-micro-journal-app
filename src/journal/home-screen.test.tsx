@@ -96,10 +96,10 @@ describe('HomeScreen', () => {
 
     expect(await screen.findByText('Second reflection.')).toBeTruthy();
     expect(screen.getByText('First reflection.')).toBeTruthy();
-    expect(screen.getByText('okay')).toBeTruthy();
-    expect(screen.getByText('good')).toBeTruthy();
-    expect(screen.getByText(formatEntryDate(entryTwo.createdAt))).toBeTruthy();
-    expect(screen.getByText(formatEntryDate(entryOne.createdAt))).toBeTruthy();
+    expect(screen.getByText('Okay')).toBeTruthy();
+    expect(screen.getByText('Good')).toBeTruthy();
+    expect(screen.getByText(formatEntryDate(entryTwo.createdAt, 'en'))).toBeTruthy();
+    expect(screen.getByText(formatEntryDate(entryOne.createdAt, 'en'))).toBeTruthy();
   });
 
   it('shows an initial error with retry that reloads entries', async () => {
@@ -189,9 +189,9 @@ describe('HomeScreen', () => {
     );
     await renderHome(repository);
 
-    const formattedDate = formatEntryDate(entryOne.createdAt);
+    const formattedDate = formatEntryDate(entryOne.createdAt, 'en');
     await fireEvent.press(
-      await screen.findByLabelText(`Mood good, ${formattedDate}. First reflection.`),
+      await screen.findByLabelText(`Mood Good, ${formattedDate}. First reflection.`),
     );
 
     expect(mockPush).toHaveBeenCalledWith({

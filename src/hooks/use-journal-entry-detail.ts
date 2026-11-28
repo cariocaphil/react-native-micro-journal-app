@@ -4,9 +4,10 @@ import { useReadyJournalRepository } from '@/database/journal-repository-context
 import type { JournalEntry } from '@/domain/journal/journal-entry';
 import { JournalEntryDetailStatus } from '@/hooks/journal-entry-detail-status';
 import { normalizeEntryId } from '@/hooks/normalize-entry-id';
+import i18n from '@/i18n';
 import { journalKeys } from '@/journal/journal-query-keys';
 
-export const LOAD_ENTRY_ERROR_MESSAGE = "Couldn't load this entry. Please try again.";
+export const LOAD_ENTRY_ERROR_MESSAGE = i18n.t('journal.errors.loadEntry');
 
 export type UseJournalEntryDetailResult = {
   entry: JournalEntry | null;

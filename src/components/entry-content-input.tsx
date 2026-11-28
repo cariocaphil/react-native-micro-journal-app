@@ -1,4 +1,5 @@
 import { StyleSheet, TextInput } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import { FormFieldError } from '@/components/form-field-error';
 import { ThemedText } from '@/components/themed-text';
@@ -18,20 +19,21 @@ export function EntryContentInput({
   errorMessage,
   editable = true,
 }: EntryContentInputProps) {
+  const { t } = useTranslation();
   const theme = useTheme();
 
   return (
     <>
       <ThemedText type="smallBold" style={styles.label}>
-        Entry
+        {t('journal.form.contentLabel')}
       </ThemedText>
       <TextInput
-        accessibilityLabel="Journal entry"
+        accessibilityLabel={t('a11y.journalEntry')}
         multiline
         value={value}
         onChangeText={onChangeText}
         editable={editable}
-        placeholder="Write a short reflection…"
+        placeholder={t('journal.form.contentPlaceholder')}
         placeholderTextColor={theme.textSecondary}
         textAlignVertical="top"
         style={[

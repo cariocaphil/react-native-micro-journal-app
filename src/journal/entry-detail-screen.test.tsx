@@ -94,9 +94,13 @@ describe('EntryDetailScreen', () => {
   it('renders mood, dates, and full content for an existing entry', async () => {
     await renderDetail(createMockRepository());
 
-    expect(await screen.findByText('good')).toBeTruthy();
-    expect(screen.getByText(`Created ${formatEntryDate(entryOne.createdAt)}`)).toBeTruthy();
-    expect(screen.getByText(`Updated ${formatEntryDate(entryOne.updatedAt)}`)).toBeTruthy();
+    expect(await screen.findByText('Good')).toBeTruthy();
+    expect(
+      screen.getByText(`Created ${formatEntryDate(entryOne.createdAt, 'en')}`),
+    ).toBeTruthy();
+    expect(
+      screen.getByText(`Updated ${formatEntryDate(entryOne.updatedAt, 'en')}`),
+    ).toBeTruthy();
     expect(screen.getByText('A full journal reflection.')).toBeTruthy();
   });
 

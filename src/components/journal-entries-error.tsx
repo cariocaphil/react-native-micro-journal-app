@@ -1,4 +1,5 @@
 import { Pressable, StyleSheet, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
@@ -10,6 +11,7 @@ type JournalEntriesErrorProps = {
 };
 
 export function JournalEntriesError({ onRetry }: JournalEntriesErrorProps) {
+  const { t } = useTranslation();
   const theme = useTheme();
 
   return (
@@ -17,7 +19,7 @@ export function JournalEntriesError({ onRetry }: JournalEntriesErrorProps) {
       <ThemedText themeColor="error">{LOAD_ENTRIES_ERROR_MESSAGE}</ThemedText>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel="Retry"
+        accessibilityLabel={t('a11y.retry')}
         onPress={onRetry}
         style={({ pressed }) => [
           styles.secondaryButton,
@@ -26,7 +28,7 @@ export function JournalEntriesError({ onRetry }: JournalEntriesErrorProps) {
             opacity: pressed ? 0.85 : 1,
           },
         ]}>
-        <ThemedText type="smallBold">Retry</ThemedText>
+        <ThemedText type="smallBold">{t('common.retry')}</ThemedText>
       </Pressable>
     </View>
   );

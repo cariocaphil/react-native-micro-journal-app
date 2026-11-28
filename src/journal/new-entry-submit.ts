@@ -7,6 +7,7 @@ import {
   type JournalEntry,
   type Mood,
 } from '@/domain/journal/journal-entry';
+import i18n from '@/i18n';
 
 export type NewEntryFieldErrors = {
   content?: string;
@@ -18,7 +19,9 @@ export type SubmitNewJournalEntryResult =
   | { status: 'validation'; fieldErrors: NewEntryFieldErrors }
   | { status: 'persistence'; message: string };
 
-export const PERSISTENCE_ERROR_MESSAGE = "Couldn't save your entry. Please try again.";
+export const CONTENT_MAX_LENGTH = 500;
+
+export const PERSISTENCE_ERROR_MESSAGE = i18n.t('journal.errors.saveEntry');
 
 type NewEntryFormInput = {
   content: string;
@@ -28,12 +31,17 @@ type NewEntryFormInput = {
 function messageForIssue(issue: z.core.$ZodIssue, field: keyof NewEntryFieldErrors): string {
   switch (issue.code) {
     case 'too_small':
-      return field === 'content' ? 'Enter a journal entry.' : 'Select a mood.';
+      return field === 'content'
+        ? i18n.t('validation.contentRequired')
+        : i18n.t('validation.moodRequired');
+    case 'too_big':
+      return field === 'content'
+        ? i18n.t('validation.contentTooLong', { max: CONTENT_MAX_LENGTH })
+        : issue.message;
     case 'invalid_value':
     case 'invalid_type':
-      return field === 'mood' ? 'Select a mood.' : issue.message;
+      return field === 'mood' ? i18n.t('validation.moodRequired') : issue.message;
     default:
-      // Prefer the schema/Zod message (e.g. too_big includes the max length from the schema).
       return issue.message;
   }
 }

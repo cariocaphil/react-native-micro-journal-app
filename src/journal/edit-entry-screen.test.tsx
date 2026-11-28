@@ -86,7 +86,7 @@ describe('EditEntryScreen', () => {
     await renderEdit(createMockRepository());
 
     expect(await screen.findByDisplayValue('Original reflection.')).toBeTruthy();
-    expect(screen.getByLabelText('Mood okay')).toBeSelected();
+    expect(screen.getByLabelText('Mood Okay')).toBeSelected();
   });
 
   it('allows content and mood to be modified and saved', async () => {
@@ -99,7 +99,7 @@ describe('EditEntryScreen', () => {
       screen.getByLabelText('Journal entry'),
       'Updated reflection.',
     );
-    await fireEvent.press(screen.getByLabelText('Mood great'));
+    await fireEvent.press(screen.getByLabelText('Mood Great'));
     await fireEvent.press(screen.getByLabelText('Save'));
 
     await waitFor(() => {

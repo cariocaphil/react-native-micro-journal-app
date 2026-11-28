@@ -13,6 +13,7 @@ import {
   authenticateWithBiometrics,
   getBiometricCapability,
 } from '@/auth/biometric-auth';
+import i18n from '@/i18n';
 
 export type AuthStatus =
   | 'checking'
@@ -120,11 +121,11 @@ export function BiometricAuthProvider({ children }: BiometricAuthProviderProps) 
         break;
       case 'cancelled':
         setStatus('locked');
-        setErrorMessage('Authentication was cancelled. Try again to unlock.');
+        setErrorMessage(i18n.t('biometric.cancelled'));
         break;
       case 'failed':
         setStatus('locked');
-        setErrorMessage('Authentication failed. Try again to unlock.');
+        setErrorMessage(i18n.t('biometric.failed'));
         break;
       case 'unavailable':
         setStatus('unavailable');

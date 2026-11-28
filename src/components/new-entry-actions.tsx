@@ -1,4 +1,5 @@
 import { Pressable, StyleSheet, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
@@ -11,13 +12,14 @@ type NewEntryActionsProps = {
 };
 
 export function NewEntryActions({ isSaving, onSave, onCancel }: NewEntryActionsProps) {
+  const { t } = useTranslation();
   const theme = useTheme();
 
   return (
     <View style={styles.actions}>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel="Cancel"
+        accessibilityLabel={t('a11y.cancel')}
         accessibilityState={{ disabled: isSaving }}
         disabled={isSaving}
         onPress={onCancel}
@@ -26,13 +28,13 @@ export function NewEntryActions({ isSaving, onSave, onCancel }: NewEntryActionsP
           { opacity: isSaving ? 0.5 : pressed ? 0.85 : 1 },
         ]}>
         <ThemedText themeColor="textSecondary" style={styles.secondaryLabel}>
-          Cancel
+          {t('common.cancel')}
         </ThemedText>
       </Pressable>
 
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={isSaving ? 'Saving' : 'Save'}
+        accessibilityLabel={isSaving ? t('a11y.saving') : t('a11y.save')}
         accessibilityState={{ disabled: isSaving, busy: isSaving }}
         disabled={isSaving}
         onPress={onSave}
@@ -44,7 +46,7 @@ export function NewEntryActions({ isSaving, onSave, onCancel }: NewEntryActionsP
           },
         ]}>
         <ThemedText style={[styles.primaryLabel, { color: theme.onPrimary }]}>
-          {isSaving ? 'Saving…' : 'Save'}
+          {isSaving ? t('common.saving') : t('common.save')}
         </ThemedText>
       </Pressable>
     </View>

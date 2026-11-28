@@ -1,0 +1,19 @@
+import i18n from 'i18next';
+import { initReactI18next } from 'react-i18next';
+
+import en from '@/i18n/locales/en.json';
+
+// Default-instance `.use` is the supported i18next bootstrap API.
+// eslint-disable-next-line import/no-named-as-default-member -- initReactI18next plugin registration
+void i18n.use(initReactI18next).init({
+  lng: 'en',
+  fallbackLng: 'en',
+  resources: {
+    en: { translation: en },
+  },
+  interpolation: {
+    escapeValue: false,
+  },
+});
+
+export default i18n;
