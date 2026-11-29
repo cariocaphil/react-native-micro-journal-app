@@ -64,6 +64,8 @@
     "test": "jest",
     "test:ci": "jest --ci --coverage --coverageReporters=text --coverageReporters=lcov",
     "eas:android:dev": "npx eas-cli build --platform android --profile development",
+    "eas:android:preview": "npx eas-cli build --platform android --profile preview",
+    "eas:android:production": "npx eas-cli build --platform android --profile production",
     "start:dev-client": "expo start --dev-client"
   },
   "engines": {

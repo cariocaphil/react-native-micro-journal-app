@@ -5,15 +5,15 @@
 
 Offline-first personal journal app built with [Expo](https://expo.dev), TypeScript, and [Expo Router](https://docs.expo.dev/router/introduction/).
 
-Development follows an incremental PR roadmap. Current focus: **PR #13 — CI/CD & Automated Quality Gates**. See [ROADMAP.md](ROADMAP.md) for the full plan.
+Development follows an incremental PR roadmap. Current focus: **PR #14 — Android App Distribution with EAS Build**. See [ROADMAP.md](ROADMAP.md) for the full plan.
 
 ## Requirements
 
 - Node.js **22.13+** (see `.nvmrc`; Expo SDK 58 minimum)
 - An [Expo](https://expo.dev) account for EAS cloud builds
-- A physical Android device (Samsung Galaxy) or emulator to install the development build APK
+- A physical Android device (Samsung Galaxy) or emulator to install APKs
 
-**Expo Go is no longer sufficient.** SQLCipher requires a custom native binary.
+**Expo Go is no longer sufficient.** SQLCipher requires a custom native binary (development client or standalone preview/production build).
 
 ## Application identity
 
@@ -21,10 +21,30 @@ Development follows an incremental PR roadmap. Current focus: **PR #13 — CI/CD
 |----------|------------|
 | Android package | `com.cariocaphil.microjournal` |
 | iOS bundle ID | `com.cariocaphil.microjournal` |
+| Display name | Micro Journal |
+| User-facing version | `1.0.0` (`expo.version` in `app.json`) |
 
-These identifiers are permanent. Changing them later installs a different app and orphans local journal data.
+Keep the Android package ID stable across releases. See [Application updates and signing](#application-updates-and-signing) for how package ID and signing keys interact with journal data.
 
-## Get started (EAS development build — primary)
+## EAS Build profiles
+
+Configured in [`eas.json`](eas.json). Developer-facing Android `versionCode` is managed remotely (`cli.appVersionSource: "remote"`). Remote storage alone does **not** bump the version; `autoIncrement: true` on `preview` and `production` increments `versionCode` on each of those builds. The user-facing `version` in `app.json` stays manual.
+
+| Profile | Artifact | Metro required? | Purpose |
+|---------|----------|-----------------|---------|
+| `development` | APK (`expo-dev-client`) | Yes | Day-to-day coding against a local bundler |
+| `preview` | Standalone APK | No | Internal sideload on a physical device |
+| `production` | Android App Bundle | No | Future Google Play packaging (not published in this PR) |
+
+```bash
+npm run eas:android:dev         # development client
+npm run eas:android:preview     # standalone APK
+npm run eas:android:production  # AAB (future Play; not required for device sideload)
+```
+
+## Standalone Android distribution (preview APK)
+
+Use this path to install and run Micro Journal on a Samsung Galaxy **without** Metro, Expo Go, or a development computer after the APK is installed.
 
 1. Install dependencies:
 
@@ -38,29 +58,58 @@ These identifiers are permanent. Changing them later installs a different app an
    npx eas-cli login
    ```
 
-3. Link the project / create the EAS project if prompted:
+3. The project is already linked (`extra.eas.projectId` in `app.json`). Only run the following if you need to re-link or regenerate EAS config:
 
    ```bash
    npx eas-cli build:configure
    ```
 
-4. Build the Android development client in the cloud:
+4. Build the Android preview APK in the cloud:
+
+   ```bash
+   npm run eas:android:preview
+   # or: npx eas-cli build --platform android --profile preview
+   ```
+
+   On first Android build, EAS CLI may prompt to generate and manage a keystore. Accept EAS-managed credentials for a consistent signing key across later preview/production builds. **Never commit** keystores, `credentials.json`, or signing secrets.
+
+5. When the build finishes, open the Expo build page, download the APK (or use the install QR code), and sideload it on the Samsung Galaxy. You may need to allow installation from the browser/file manager.
+
+6. Launch **Micro Journal** on the device. No Metro server is required.
+
+### Application updates and signing
+
+Journal data lives in the app sandbox as an encrypted SQLCipher database plus a SecureStore-backed encryption key. Update behavior depends on package ID and signing:
+
+| Situation | Android behavior | Journal data |
+|-----------|------------------|--------------|
+| Different application ID | Treated as a **separate** app | Remains with the original installation (not migrated to the new app) |
+| Same application ID, incompatible signing key | Update is **rejected** | Uninstalling the original app to install the new binary generally **deletes** local data (DB + SecureStore key) |
+| Same application ID and compatible signing key | **In-place update** when `versionCode` increases | Encrypted DB and SecureStore key remain available to the updated binary |
+
+Keep `com.cariocaphil.microjournal` and the same EAS-managed Android keystore for every preview/production release you expect to upgrade in place.
+
+### Get started (EAS development build)
+
+For local coding against Metro:
+
+1. Follow steps 1–3 above (install, login, project link).
+2. Build the development client:
 
    ```bash
    npm run eas:android:dev
    # or: npx eas-cli build --platform android --profile development
    ```
 
-5. Install the APK on your Samsung Galaxy (QR code from the EAS build page, or download + sideload).
-
-6. Start the Metro bundler targeting the development client:
+3. Install that APK on the device.
+4. Start Metro targeting the development client:
 
    ```bash
    npm run start:dev-client
    # or: npx expo start --dev-client
    ```
 
-7. Open the **Micro Journal** development build on the device and connect to the bundler.
+5. Open the **Micro Journal** development build and connect to the bundler.
 
 ### Optional: local Android build
 
@@ -70,7 +119,7 @@ Only if Android Studio / SDK are already installed on your machine:
 npx expo run:android --device
 ```
 
-This is not required for the primary EAS workflow.
+This is not required for the EAS preview or development-client workflows.
 
 ## Checks
 
@@ -103,12 +152,16 @@ These steps are **not** stored in the repo and must be configured in GitHub / Co
 
 ### What CI does not verify
 
-Automated Jest tests use mocks and `expo-sqlite-mock` / better-sqlite3. The following still require a physical device (or emulator) with an EAS development build — see [Manual verification](#manual-verification-samsung-galaxy--eas):
+Automated Jest tests use mocks and `expo-sqlite-mock` / better-sqlite3. The following still require a physical device (or emulator) with a SQLCipher-enabled binary (development client or **preview APK**) — see [Manual verification](#manual-verification-samsung-galaxy--eas):
 
-- Real SQLCipher on-disk encryption (`PRAGMA cipher_version`, encrypted file probe)
+- Real SQLCipher on-disk encryption (availability + keyed open + unkeyed rejection)
 - SecureStore / Android Keystore key persistence across process death
 - Real biometric prompts (`expo-local-authentication`)
 - End-to-end unlock → journal CRUD → relock on a SQLCipher-enabled binary
+- Standalone preview launch without Metro
+- In-place APK updates that preserve journal entries
+
+CI does **not** run EAS builds or install APKs.
 
 ## Why SQLCipher
 
@@ -139,7 +192,7 @@ Biometrics are not used to derive or gate the database key.
 - `PRAGMA cipher_version` proves the **native build** includes SQLCipher
 - After creating a new encrypted database, the app verifies the **file** cannot be read without the correct key
 - Unexpected **plaintext** database files fail closed (`plaintext_unsupported`) — they are not migrated, overwritten, or deleted
-- Jest uses better-sqlite3 (`expo-sqlite-mock`) and **cannot** prove on-disk encryption — only a SQLCipher-enabled development build can
+- Jest uses better-sqlite3 (`expo-sqlite-mock`) and **cannot** prove on-disk encryption — only a SQLCipher-enabled native binary (development client or preview/production) can
 
 ### Schema migrations
 
@@ -170,7 +223,7 @@ SQLite remains the source of truth. With PR #12 the default database is SQLCiphe
 
 | Topic | Detail |
 |-------|--------|
-| Library | `expo-sqlite` with `useSQLCipher: true` (requires a development build) |
+| Library | `expo-sqlite` with `useSQLCipher: true` (requires a custom native binary) |
 | Database file | `micro-journal.db` under Expo’s default SQLite directory |
 | Initialization | `initializeJournalDatabase()` → unlock or create → WAL → schema migrations → repository |
 | Migrations | `PRAGMA user_version` + ordered migrations in `src/database/migrations.ts` |
@@ -188,16 +241,36 @@ Clearing the Query cache reduces plaintext exposure in that cache, but it does *
 
 ## Manual verification (Samsung Galaxy + EAS)
 
-1. Install the EAS development build APK (`com.cariocaphil.microjournal`).
-2. Create several journal entries; force-quit and reopen — entries persist.
-3. Confirm biometric lock/unlock still works after the database is ready.
-4. Confirm the app starts with SQLCipher enabled (`cipher_version` present in a SQLCipher build).
-5. Recovery: missing/invalid key shows a non-destructive error with Retry; data is not wiped.
-6. App update: install a newer development build over the same package — encrypted DB still unlocks.
+These checks are **physical-device** (or emulator) procedures. They are separate from automated Jest / CI (`quality`). Prefer verifying on a **preview** APK for Metro-free distribution; a development-client APK is acceptable for security/CRUD checks when Metro is available.
+
+### Installation and runtime
+
+1. Install the preview APK (`com.cariocaphil.microjournal`) and launch it with Metro and Expo Go **stopped** / unavailable.
+2. Confirm biometric unlock works after the database is ready; when biometrics are unavailable, the informative lock state appears (no silent bypass, no custom PIN).
+3. Create, edit, and delete journal entries.
+4. Force-quit and reopen — entries persist.
+5. Reboot the device and reopen — entries persist.
+6. Enable airplane mode — create/list/edit/delete still work offline.
+7. Confirm UI strings still follow the active locale (i18n).
+8. Background the app until it locks; unlock again successfully.
+
+### SQLCipher encryption (PR #12 invariants)
+
+`PRAGMA cipher_version` alone proves SQLCipher is **available** in the binary — not that the journal file is encrypted. Verify all three:
+
+1. **Availability** — the standalone build includes SQLCipher (`cipher_version` present on a SQLCipher-enabled binary).
+2. **Keyed open** — normal app use opens the journal database with the SecureStore-backed encryption key (entries load and save).
+3. **Unkeyed rejection** — an independent connection without the key cannot read the database file (same invariant as the app’s post-create unkeyed probe). Missing/invalid key fails closed with Retry and does **not** wipe data.
+
+### In-place update
+
+1. Create entries on the installed preview build.
+2. Build and install a newer preview APK with the **same** application ID, a **compatible** signing key, and a higher `versionCode` (remote + `autoIncrement` on `preview`).
+3. Confirm existing entries still unlock and appear after the update.
 
 ### Expo Go upgrade limitation
 
-Expo Go and the development build are different apps. Journal data created in Expo Go is **not** transferred into `com.cariocaphil.microjournal`. Treat the development build as a fresh install.
+Expo Go and `com.cariocaphil.microjournal` are different apps. Journal data created in Expo Go is **not** transferred. Treat first install of the development or preview binary as a fresh journal.
 
 ## Project structure
 
@@ -223,12 +296,17 @@ Expo Go and the development build are different apps. Journal data created in Ex
 - Codecov upload is best-effort in CI (`fail_ci_if_error: false`); missing `CODECOV_TOKEN` does not fail quality gates
 - Some Android 12+ OEMs may still allow limited device-to-device transfers despite `allowBackup=false`
 - Biometric lock clears the TanStack Query journal cache but does not wipe all process memory or close the open database connection
+- Google Play publication, iOS distribution, EAS Update / OTA, and CI-triggered EAS builds are out of scope for PR #14
+- EAS-managed signing credentials are not stored in this repository; losing or rotating the keystore without a matching update path can block in-place upgrades
 
 ## Learn more
 
 - [Expo Router](https://docs.expo.dev/router/introduction/)
 - [Expo SQLite / SQLCipher](https://docs.expo.dev/versions/latest/sdk/sqlite/)
 - [Expo SecureStore](https://docs.expo.dev/versions/latest/sdk/securestore/)
+- [EAS Build / eas.json](https://docs.expo.dev/build/eas-json/)
+- [App version management](https://docs.expo.dev/build-reference/app-versions/)
+- [Internal distribution builds](https://docs.expo.dev/tutorial/eas/internal-distribution-builds/)
 - [Development builds](https://docs.expo.dev/develop/development-builds/introduction/)
 - [TanStack Query](https://tanstack.com/query/latest/docs/framework/react/overview)
 - [GitHub Actions](https://docs.github.com/en/actions)
