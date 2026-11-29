@@ -90,9 +90,15 @@ Integrate `expo-local-authentication`, detect biometric capabilities, show a loc
 
 Enable SQLCipher via `expo-sqlite`, manage the encryption key in `expo-secure-store`, unlock (or create) an encrypted database before repository initialization, and switch Android development to EAS Development Builds (`com.cariocaphil.microjournal`). Fresh encrypted DB on first launch — no Expo Go / plaintext migration. Also clear journal TanStack Query cache when biometric auth locks the UI (cancel in-flight queries, strip late cache writes while gated, refetch after unlock).
 
-### PR #13 — Dark Mode, Accessibility & UX (Planned)
+### PR #13 — CI/CD & Automated Quality Gates (In progress)
 
-**Branch:** `feature/13-ui-polish`
+**Branch:** `ci/13-automated-quality-gates`
+
+Add a GitHub Actions CI workflow on pull requests and pushes to `main`: reproducible `npm ci`, lint, TypeScript (`tsc --noEmit`), Jest in CI mode with LCOV coverage, and Codecov upload (soft-fail on upload errors). Document branch protection (required check **`quality`**), Codecov secrets, and device-only limits for SQLCipher / SecureStore / biometrics. No EAS builds, Play Store distribution, or release automation.
+
+### PR #14 — Dark Mode, Accessibility & UX (Planned)
+
+**Branch:** `feature/14-ui-polish`
 
 Refine the existing light/dark theme implementation, improve accessibility, keyboard interactions, empty states, and overall usability.
 

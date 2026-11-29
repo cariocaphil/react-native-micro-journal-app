@@ -1,12 +1,15 @@
 # Micro Journal
 
+[![CI](https://github.com/cariocaphil/react-native-micro-journal-app/actions/workflows/ci.yml/badge.svg)](https://github.com/cariocaphil/react-native-micro-journal-app/actions/workflows/ci.yml)
+[![codecov](https://codecov.io/gh/cariocaphil/react-native-micro-journal-app/graph/badge.svg)](https://codecov.io/gh/cariocaphil/react-native-micro-journal-app)
+
 Offline-first personal journal app built with [Expo](https://expo.dev), TypeScript, and [Expo Router](https://docs.expo.dev/router/introduction/).
 
-Development follows an incremental PR roadmap. Current focus: **PR #12 — Database Encryption with SQLCipher**. See [ROADMAP.md](ROADMAP.md) for the full plan.
+Development follows an incremental PR roadmap. Current focus: **PR #13 — CI/CD & Automated Quality Gates**. See [ROADMAP.md](ROADMAP.md) for the full plan.
 
 ## Requirements
 
-- Node.js (current LTS recommended)
+- Node.js **22.13+** (see `.nvmrc`; Expo SDK 58 minimum)
 - An [Expo](https://expo.dev) account for EAS cloud builds
 - A physical Android device (Samsung Galaxy) or emulator to install the development build APK
 
@@ -72,10 +75,40 @@ This is not required for the primary EAS workflow.
 ## Checks
 
 ```bash
-npx tsc --noEmit
+npm run typecheck
 npm run lint
 npm test
+npm run test:ci   # non-interactive Jest + LCOV coverage (same as CI)
 ```
+
+## Continuous integration
+
+Every pull request targeting `main` and every push to `main` runs the **CI** workflow (`.github/workflows/ci.yml`):
+
+1. Install dependencies with `npm ci` (lockfile-reproducible)
+2. Lint (`npm run lint`)
+3. TypeScript check (`npm run typecheck`)
+4. Jest tests with coverage (`npm run test:ci`)
+5. Upload LCOV to Codecov (best-effort — upload failures do **not** fail the job)
+
+The required GitHub status check name is **`quality`**. Lint, typecheck, or test failures fail the job and should block merge once branch protection is enabled. No Android device, emulator, or EAS build is used in CI.
+
+### Manual GitHub / Codecov setup
+
+These steps are **not** stored in the repo and must be configured in GitHub / Codecov:
+
+1. **Codecov** — Install the [Codecov GitHub App](https://github.com/apps/codecov) for the repository (or organization). For reliable uploads and PR comments, add a repository secret named `CODECOV_TOKEN` (upload token from the Codecov project settings).
+2. **Branch protection / ruleset** — On `main`, require status checks to pass before merging and add **`quality`** as a required check. Failed lint, typecheck, or tests then prevent merge.
+3. Badges above turn green after the first successful workflow run and Codecov receive coverage data.
+
+### What CI does not verify
+
+Automated Jest tests use mocks and `expo-sqlite-mock` / better-sqlite3. The following still require a physical device (or emulator) with an EAS development build — see [Manual verification](#manual-verification-samsung-galaxy--eas):
+
+- Real SQLCipher on-disk encryption (`PRAGMA cipher_version`, encrypted file probe)
+- SecureStore / Android Keystore key persistence across process death
+- Real biometric prompts (`expo-local-authentication`)
+- End-to-end unlock → journal CRUD → relock on a SQLCipher-enabled binary
 
 ## Why SQLCipher
 
@@ -186,7 +219,8 @@ Expo Go and the development build are different apps. Journal data created in Ex
 - Android Auto Backup disabled for this app
 - Missing encryption key with an encrypted DB present is not recoverable by the app
 - Unexpected plaintext DB files are refused (not migrated)
-- Jest cannot certify SQLCipher encryption
+- Jest / CI cannot certify SQLCipher encryption, SecureStore Keystore behavior, or real biometric hardware
+- Codecov upload is best-effort in CI (`fail_ci_if_error: false`); missing `CODECOV_TOKEN` does not fail quality gates
 - Some Android 12+ OEMs may still allow limited device-to-device transfers despite `allowBackup=false`
 - Biometric lock clears the TanStack Query journal cache but does not wipe all process memory or close the open database connection
 
@@ -197,3 +231,5 @@ Expo Go and the development build are different apps. Journal data created in Ex
 - [Expo SecureStore](https://docs.expo.dev/versions/latest/sdk/securestore/)
 - [Development builds](https://docs.expo.dev/develop/development-builds/introduction/)
 - [TanStack Query](https://tanstack.com/query/latest/docs/framework/react/overview)
+- [GitHub Actions](https://docs.github.com/en/actions)
+- [Codecov](https://docs.codecov.com/)

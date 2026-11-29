@@ -60,9 +60,14 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "lint": "expo lint",
+    "typecheck": "tsc --noEmit",
     "test": "jest",
+    "test:ci": "jest --ci --coverage --coverageReporters=text --coverageReporters=lcov",
     "eas:android:dev": "npx eas-cli build --platform android --profile development",
     "start:dev-client": "expo start --dev-client"
+  },
+  "engines": {
+    "node": ">=22.13.0"
   },
   "jest": {
     "preset": "jest-expo",
@@ -70,7 +75,19 @@
       "<rootDir>/src/i18n/index.ts",
       "expo-sqlite-mock/src/setup.ts"
     ],
-    "testTimeout": 10000
+    "testTimeout": 10000,
+    "collectCoverageFrom": [
+      "src/**/*.{ts,tsx}",
+      "!src/**/*.test.{ts,tsx}",
+      "!src/app/**",
+      "!**/test-utils.ts",
+      "!**/test-query-provider.tsx"
+    ],
+    "coveragePathIgnorePatterns": [
+      "/node_modules/",
+      "/.expo/",
+      "/coverage/"
+    ]
   },
   "private": true
 }

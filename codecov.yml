@@ -1,0 +1,13 @@
+coverage:
+  status:
+    project: false
+    patch: false
+
+ignore:
+  - 'node_modules/**'
+  - '.expo/**'
+  - 'coverage/**'
+  - '*.config.*'
+  - 'app.json'
+  - 'eas.json'
+  - 'scripts/**'
