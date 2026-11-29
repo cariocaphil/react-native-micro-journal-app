@@ -84,21 +84,27 @@ Integrate `expo-local-authentication`, detect biometric capabilities, show a loc
 
 ## Phase 4 — Polish & Encryption
 
-### PR #12 — Database Encryption with SQLCipher (In progress)
+### PR #12 — Database Encryption with SQLCipher (Merged)
 
 **Branch:** `security/12-database-encryption`
 
 Enable SQLCipher via `expo-sqlite`, manage the encryption key in `expo-secure-store`, unlock (or create) an encrypted database before repository initialization, and switch Android development to EAS Development Builds (`com.cariocaphil.microjournal`). Fresh encrypted DB on first launch — no Expo Go / plaintext migration. Also clear journal TanStack Query cache when biometric auth locks the UI (cancel in-flight queries, strip late cache writes while gated, refetch after unlock).
 
-### PR #13 — CI/CD & Automated Quality Gates (In progress)
+### PR #13 — CI/CD & Automated Quality Gates (Merged)
 
 **Branch:** `ci/13-automated-quality-gates`
 
 Add a GitHub Actions CI workflow on pull requests and pushes to `main`: reproducible `npm ci`, lint, TypeScript (`tsc --noEmit`), Jest in CI mode with LCOV coverage, and Codecov upload (soft-fail on upload errors). Document branch protection (required check **`quality`**), Codecov secrets, and device-only limits for SQLCipher / SecureStore / biometrics. No EAS builds, Play Store distribution, or release automation.
 
-### PR #14 — Dark Mode, Accessibility & UX (Planned)
+### PR #14 — Android App Distribution with EAS Build (In progress)
 
-**Branch:** `feature/14-ui-polish`
+**Branch:** `release/14-android-distribution`
+
+Configure and document standalone Android distribution via EAS Build: `preview` APK for Metro-free device installs, `production` AAB for future Play packaging, remote `versionCode` auto-increment, signing-key and application-ID update semantics, and a physical-device verification checklist. No Google Play publication, iOS distribution, EAS Update, or CI-triggered EAS builds.
+
+### PR #15 — Dark Mode, Accessibility & UX (Planned)
+
+**Branch:** `feature/15-ui-polish`
 
 Refine the existing light/dark theme implementation, improve accessibility, keyboard interactions, empty states, and overall usability.
 
