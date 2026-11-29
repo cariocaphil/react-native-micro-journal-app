@@ -251,4 +251,23 @@ describe('initializeJournalDatabase', () => {
     expect(probe.getFirstAsync).toHaveBeenCalledWith(PROBE_SQL);
     expect(mockCloseDatabaseQuietly).toHaveBeenCalledWith(probe);
   });
+
+  it('treats native Android SQLITE_NOTADB from getFirstAsync as unreadable', async () => {
+    mockJournalDatabaseFileExists.mockReturnValue(true);
+    const probe = mockDb({
+      queryError: new Error('Error code 26: file is not a database'),
+    });
+    const unlocked = mockDb({ readable: true });
+    mockOpenJournalDatabase.mockResolvedValueOnce(probe).mockResolvedValueOnce(unlocked);
+    mockGetExistingDatabaseKey.mockResolvedValue('e'.repeat(64));
+
+    await expect(initializeJournalDatabase()).resolves.toBe(unlocked);
+    expect(probe.getFirstAsync).toHaveBeenCalledWith(PROBE_SQL);
+    expect(mockCloseDatabaseQuietly).toHaveBeenCalledWith(probe);
+    expect(mockOpenJournalDatabase).toHaveBeenLastCalledWith(
+      'micro-journal.db',
+      expect.objectContaining({ encryptionKeyHex: 'e'.repeat(64), useNewConnection: true }),
+      undefined,
+    );
+  });
 });

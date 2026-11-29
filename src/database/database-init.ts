@@ -23,7 +23,8 @@ export type InitializeJournalDatabaseOptions = {
 /** Reads catalog pages; a constant expression is not enough to prove readability. */
 const UNKEYED_READABILITY_PROBE_SQL = 'SELECT count(*) AS n FROM sqlite_master';
 
-const RECOGNIZED_DATABASE_REJECTION = /file is encrypted or is not a database/i;
+const RECOGNIZED_DATABASE_REJECTION =
+  /file is encrypted or is not a database|file is not a database/i;
 
 type UnkeyedProbeResult =
   | { kind: 'readable' }
