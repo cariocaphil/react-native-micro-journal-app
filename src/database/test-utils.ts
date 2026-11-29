@@ -27,10 +27,12 @@ function deleteDatabaseFiles(filePath: string): void {
 
 /**
  * Opens an isolated on-disk SQLite DB for Jest.
- * expo-sqlite-mock routes all connections through EXPO_SQLITE_MOCK (better-sqlite3),
- * so a shared file path is required for withExclusiveTransactionAsync secondary connections.
+ * expo-sqlite-mock routes connections through EXPO_SQLITE_MOCK (better-sqlite3) at a shared
+ * file path so reopen / migration tests exercise a real on-disk database.
  *
  * Skips SQLCipher availability checks — better-sqlite3 is not SQLCipher.
+ * Schema migrations use same-connection `withTransactionAsync` (SQLCipher-safe); this mock
+ * does not model native exclusive-transaction secondary connections.
  */
 export async function openTestJournalDatabase(
   label: string,

@@ -11,9 +11,13 @@ import { applyMigrations } from './migrations';
 
 export const DEFAULT_DATABASE_NAME = 'micro-journal.db';
 
+/** Proves the keyed connection can read catalog pages; never logs key material. */
+const POST_KEY_SCHEMA_READ_SQL = 'SELECT count(*) AS n FROM sqlite_master';
+
 export type OpenJournalDatabaseOptions = SQLite.SQLiteOpenOptions & {
   /**
-   * When set, applies SQLCipher `PRAGMA key` immediately after open and before any other work.
+   * When set, applies SQLCipher `PRAGMA key` after open (following `cipher_version` when checked)
+   * and before WAL / migrations.
    * Hex must already be validated.
    */
   encryptionKeyHex?: DatabaseEncryptionKeyHex;
@@ -86,6 +90,16 @@ export async function openJournalDatabase(
       stage = 'apply_key';
       await applyDatabaseEncryptionKey(db, encryptionKeyHex);
       logDatabaseInit('apply_key', { success: true });
+
+      // __DEV__ isolation: prove primary keyed access before WAL / migrations.
+      if (__DEV__) {
+        stage = 'post_key_schema_read';
+        const catalog = await db.getFirstAsync<{ n: number }>(POST_KEY_SCHEMA_READ_SQL);
+        logDatabaseInit('post_key_schema_read', {
+          success: true,
+          n: catalog?.n ?? null,
+        });
+      }
     }
 
     if (!skipWal) {
