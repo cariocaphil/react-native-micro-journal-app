@@ -26,7 +26,7 @@ These identifiers are permanent. Changing them later installs a different app an
 1. Install dependencies:
 
    ```bash
-   npm install --legacy-peer-deps
+   npm install
    ```
 
 2. Log in to EAS (one-time):
