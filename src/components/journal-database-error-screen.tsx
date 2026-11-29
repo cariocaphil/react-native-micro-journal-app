@@ -8,6 +8,7 @@ import { Spacing } from '@/constants/theme';
 import {
   DatabaseInitErrorCode,
   isDatabaseInitError,
+  isRetryableDatabaseInitError,
 } from '@/database/database-init-error';
 import { useJournalRepositoryStatus } from '@/database/journal-repository-context';
 import { useTheme } from '@/hooks/use-theme';
@@ -47,6 +48,7 @@ export function JournalDatabaseErrorScreen() {
   const theme = useTheme();
   const { error, retry } = useJournalRepositoryStatus();
   const messageKey = messageKeyForError(error);
+  const showRetry = isRetryableDatabaseInitError(error);
 
   return (
     <ThemedView style={styles.container}>
@@ -57,17 +59,19 @@ export function JournalDatabaseErrorScreen() {
         <ThemedText themeColor="textSecondary" style={styles.message}>
           {t(messageKey)}
         </ThemedText>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t('a11y.retry')}
-          onPress={retry}
-          style={({ pressed }) => [
-            styles.retryButton,
-            { backgroundColor: theme.primary, opacity: pressed ? 0.85 : 1 },
-          ]}
-        >
-          <ThemedText style={styles.retryLabel}>{t('common.retry')}</ThemedText>
-        </Pressable>
+        {showRetry ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t('a11y.retry')}
+            onPress={retry}
+            style={({ pressed }) => [
+              styles.retryButton,
+              { backgroundColor: theme.primary, opacity: pressed ? 0.85 : 1 },
+            ]}
+          >
+            <ThemedText style={styles.retryLabel}>{t('common.retry')}</ThemedText>
+          </Pressable>
+        ) : null}
       </SafeAreaView>
     </ThemedView>
   );

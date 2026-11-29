@@ -39,3 +39,35 @@ export function toDatabaseInitError(error: unknown): DatabaseInitError {
     { cause: error },
   );
 }
+
+function assertNeverDatabaseInitErrorCode(code: never): never {
+  throw new Error(`Unhandled DatabaseInitErrorCode: ${String(code)}`);
+}
+
+/**
+ * Whether an immediate in-app retry can plausibly resolve this init failure.
+ * New {@link DatabaseInitErrorCode} values must be classified here (compile-time exhaustiveness).
+ */
+export function isRetryableDatabaseInitErrorCode(code: DatabaseInitErrorCode): boolean {
+  switch (code) {
+    case DatabaseInitErrorCode.KeyStoreFailed:
+    case DatabaseInitErrorCode.OpenFailed:
+    case DatabaseInitErrorCode.UnlockFailed:
+      return true;
+    case DatabaseInitErrorCode.MissingKey:
+    case DatabaseInitErrorCode.PlaintextUnsupported:
+    case DatabaseInitErrorCode.SqlcipherUnavailable:
+      return false;
+    default:
+      return assertNeverDatabaseInitErrorCode(code);
+  }
+}
+
+/** Unknown errors default to retryable (same as {@link toDatabaseInitError} → `open_failed`). */
+export function isRetryableDatabaseInitError(error: unknown): boolean {
+  if (!isDatabaseInitError(error)) {
+    return true;
+  }
+
+  return isRetryableDatabaseInitErrorCode(error.code);
+}
