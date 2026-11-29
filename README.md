@@ -46,6 +46,16 @@ npm run eas:android:production  # AAB (future Play; not required for device side
 
 Use this path to install and run Micro Journal on a Samsung Galaxy **without** Metro, Expo Go, or a development computer after the APK is installed.
 
+### Try on Android
+
+Open this Expo build page on your Android device to download and install the latest preview APK (no Expo account or Metro required):
+
+https://expo.dev/accounts/cariocaphil/projects/react-native-micro-journal-app/builds/7c0d2b4a-3976-4808-bd0d-c71bbc9fefed
+
+Allow installation from the browser if prompted, then launch **Micro Journal**. Newer preview builds replace this link when you run `npm run eas:android:preview` again.
+
+### Build your own preview APK
+
 1. Install dependencies:
 
    ```bash
@@ -73,7 +83,7 @@ Use this path to install and run Micro Journal on a Samsung Galaxy **without** M
 
    On first Android build, EAS CLI may prompt to generate and manage a keystore. Accept EAS-managed credentials for a consistent signing key across later preview/production builds. **Never commit** keystores, `credentials.json`, or signing secrets.
 
-5. When the build finishes, open the Expo build page, download the APK (or use the install QR code), and sideload it on the Samsung Galaxy. You may need to allow installation from the browser/file manager.
+5. When the build finishes, open the Expo build page, download the APK (or use the install QR code), and sideload it on the device. Update the [Try on Android](#try-on-android) link in this README when you publish a newer preview for others to install.
 
 6. Launch **Micro Journal** on the device. No Metro server is required.
 
