@@ -72,11 +72,11 @@ Introduce `@tanstack/react-query` as an in-memory cache and synchronization laye
 
 ## Phase 3 — Security & Privacy
 
-### PR #10 — Biometric Authentication (In progress)
+### PR #10 — Biometric Authentication (Merged)
 
 **Branch:** `feature/10-biometric-authentication`
 
-Integrate `expo-local-authentication`, detect biometric capabilities, show a lock screen that replaces journal routes until unlock, and re-lock on AppState background transitions. Biometrics unavailable → informative locked state (no silent bypass, no custom PIN). Access gate only—not database encryption; TanStack Query cache is not cleared on lock.
+Integrate `expo-local-authentication`, detect biometric capabilities, show a lock screen that replaces journal routes until unlock, and re-lock on AppState background transitions. Biometrics unavailable → informative locked state (no silent bypass, no custom PIN). Access gate only—not database encryption. (Journal TanStack Query cache clearing on lock was added later on `security/12-database-encryption`.)
 
 **Milestone:** Biometrically protected journal.
 
@@ -84,16 +84,16 @@ Integrate `expo-local-authentication`, detect biometric capabilities, show a loc
 
 ## Phase 4 — Polish & Encryption
 
-### PR #12 — Dark Mode, Accessibility & UX (Planned)
+### PR #12 — Database Encryption with SQLCipher (In progress)
 
-**Branch:** `feature/12-ui-polish`
+**Branch:** `security/12-database-encryption`
+
+Enable SQLCipher via `expo-sqlite`, manage the encryption key in `expo-secure-store`, unlock (or create) an encrypted database before repository initialization, and switch Android development to EAS Development Builds (`com.cariocaphil.microjournal`). Fresh encrypted DB on first launch — no Expo Go / plaintext migration. Also clear journal TanStack Query cache when biometric auth locks the UI (cancel in-flight queries, strip late cache writes while gated, refetch after unlock).
+
+### PR #13 — Dark Mode, Accessibility & UX (Planned)
+
+**Branch:** `feature/13-ui-polish`
 
 Refine the existing light/dark theme implementation, improve accessibility, keyboard interactions, empty states, and overall usability.
-
-### PR #13 — Encrypted Local Storage (Planned)
-
-**Branch:** `security/13-database-encryption`
-
-Investigate and implement SQLCipher database encryption, secure encryption-key management, and appropriate migration and recovery behavior. Use Expo Development Builds where required.
 
 **Milestone:** Privacy-focused offline journal.

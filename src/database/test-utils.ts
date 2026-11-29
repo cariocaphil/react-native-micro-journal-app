@@ -27,8 +27,12 @@ function deleteDatabaseFiles(filePath: string): void {
 
 /**
  * Opens an isolated on-disk SQLite DB for Jest.
- * expo-sqlite-mock routes all connections through EXPO_SQLITE_MOCK (better-sqlite3),
- * so a shared file path is required for withExclusiveTransactionAsync secondary connections.
+ * expo-sqlite-mock routes connections through EXPO_SQLITE_MOCK (better-sqlite3) at a shared
+ * file path so reopen / migration tests exercise a real on-disk database.
+ *
+ * Skips SQLCipher availability checks — better-sqlite3 is not SQLCipher.
+ * Schema migrations use same-connection `withTransactionAsync` (SQLCipher-safe); this mock
+ * does not model native exclusive-transaction secondary connections.
  */
 export async function openTestJournalDatabase(
   label: string,
@@ -37,8 +41,10 @@ export async function openTestJournalDatabase(
 
   process.env.EXPO_SQLITE_MOCK = filePath;
 
-  // useNewConnection skips Expo SQLite DevTools registration (noisy / leaky under Jest).
-  const db = await openJournalDatabase(filePath, { useNewConnection: true });
+  const db = await openJournalDatabase(filePath, {
+    useNewConnection: true,
+    skipSqlCipherAvailabilityCheck: true,
+  });
 
   const cleanup = async () => {
     try {
@@ -76,7 +82,10 @@ export async function openReopenableTestJournalDatabase(
   const filePath = createTempDatabasePath(label);
   process.env.EXPO_SQLITE_MOCK = filePath;
 
-  let db = await openJournalDatabase(filePath, { useNewConnection: true });
+  let db = await openJournalDatabase(filePath, {
+    useNewConnection: true,
+    skipSqlCipherAvailabilityCheck: true,
+  });
   let isOpen = true;
 
   const close = async () => {
@@ -92,7 +101,10 @@ export async function openReopenableTestJournalDatabase(
       await close();
     }
     process.env.EXPO_SQLITE_MOCK = filePath;
-    db = await openJournalDatabase(filePath, { useNewConnection: true });
+    db = await openJournalDatabase(filePath, {
+      useNewConnection: true,
+      skipSqlCipherAvailabilityCheck: true,
+    });
     isOpen = true;
     session.db = db;
     return db;

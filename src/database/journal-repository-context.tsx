@@ -1,6 +1,8 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 
-import { openJournalDatabase } from '@/database/database';
+import { initializeJournalDatabase } from '@/database/database-init';
+import { logDatabaseInit, sanitizeErrorForLog } from '@/database/database-init-diagnostics';
+import { toDatabaseInitError } from '@/database/database-init-error';
 import {
   createJournalRepository,
   type JournalRepository,
@@ -11,6 +13,7 @@ type JournalRepositoryContextValue = {
   status: JournalRepositoryStatus;
   repository: JournalRepository | null;
   error: Error | null;
+  retry: () => void;
 };
 
 const JournalRepositoryContext = createContext<JournalRepositoryContextValue | null>(null);
@@ -38,7 +41,7 @@ let defaultRepositoryPromise: Promise<JournalRepository> | null = null;
 
 function getDefaultJournalRepository(): Promise<JournalRepository> {
   if (!defaultRepositoryPromise) {
-    defaultRepositoryPromise = openJournalDatabase()
+    defaultRepositoryPromise = initializeJournalDatabase()
       .then((db) => createJournalRepository(db))
       .catch((error: unknown) => {
         defaultRepositoryPromise = null;
@@ -48,11 +51,26 @@ function getDefaultJournalRepository(): Promise<JournalRepository> {
   return defaultRepositoryPromise;
 }
 
+/** Test-only: clear the singleton so a subsequent mount re-initializes. */
+export function resetDefaultJournalRepositoryPromiseForTests(): void {
+  defaultRepositoryPromise = null;
+}
+
 export function JournalRepositoryProvider({
   children,
   repository: injectedRepository,
 }: JournalRepositoryProviderProps) {
   const [asyncState, setAsyncState] = useState<AsyncRepositoryState>(loadingState);
+  const [retryCount, setRetryCount] = useState(0);
+
+  const retry = useCallback(() => {
+    if (injectedRepository) {
+      return;
+    }
+    defaultRepositoryPromise = null;
+    setAsyncState(loadingState);
+    setRetryCount((count) => count + 1);
+  }, [injectedRepository]);
 
   useEffect(() => {
     if (injectedRepository) {
@@ -76,12 +94,15 @@ export function JournalRepositoryProvider({
         if (cancelled) {
           return;
         }
-        const nextError =
-          cause instanceof Error ? cause : new Error('Failed to open journal database');
+        const initError = toDatabaseInitError(cause);
+        logDatabaseInit('init_failed', {
+          code: initError.code,
+          error: sanitizeErrorForLog(initError),
+        });
         setAsyncState({
           status: JournalRepositoryStatus.Error,
           repository: null,
-          error: nextError,
+          error: initError,
         });
       }
     }
@@ -91,11 +112,16 @@ export function JournalRepositoryProvider({
     return () => {
       cancelled = true;
     };
-  }, [injectedRepository]);
+  }, [injectedRepository, retryCount]);
 
   const value: JournalRepositoryContextValue = injectedRepository
-    ? { status: JournalRepositoryStatus.Ready, repository: injectedRepository, error: null }
-    : asyncState;
+    ? {
+        status: JournalRepositoryStatus.Ready,
+        repository: injectedRepository,
+        error: null,
+        retry: () => undefined,
+      }
+    : { ...asyncState, retry };
 
   return (
     <JournalRepositoryContext.Provider value={value}>{children}</JournalRepositoryContext.Provider>

@@ -69,6 +69,7 @@ describe('RootNavigator', () => {
       status: JournalRepositoryStatus.Loading,
       repository: null,
       error: null,
+      retry: jest.fn(),
     });
 
     const view = await render(<RootNavigator />);
@@ -85,6 +86,7 @@ describe('RootNavigator', () => {
       status: JournalRepositoryStatus.Error,
       repository: null,
       error: new Error('open failed'),
+      retry: jest.fn(),
     });
 
     await render(<RootNavigator />);
@@ -102,6 +104,7 @@ describe('RootNavigator', () => {
       status: JournalRepositoryStatus.Ready,
       repository: {} as never,
       error: null,
+      retry: jest.fn(),
     });
     mockAuth('locked');
 
@@ -119,6 +122,7 @@ describe('RootNavigator', () => {
       status: JournalRepositoryStatus.Ready,
       repository: {} as never,
       error: null,
+      retry: jest.fn(),
     });
     mockAuth('unlocked');
 

@@ -11,6 +11,7 @@ import { RootNavigator } from '@/components/root-navigator';
 import { Colors } from '@/constants/theme';
 import { JournalRepositoryProvider } from '@/database/journal-repository-context';
 import { createAppQueryClient } from '@/database/query-client';
+import { JournalQueryCacheGuard } from '@/journal/journal-query-cache-guard';
 
 // Keep the native splash visible until the journal database is ready (or fails).
 SplashScreen.preventAutoHideAsync();
@@ -39,6 +40,7 @@ export default function RootLayout() {
       <JournalRepositoryProvider>
         <QueryClientProvider client={queryClient}>
           <BiometricAuthProvider>
+            <JournalQueryCacheGuard />
             <RootNavigator />
           </BiometricAuthProvider>
         </QueryClientProvider>
