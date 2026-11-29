@@ -7,6 +7,18 @@ Offline-first personal journal app built with [Expo](https://expo.dev), TypeScri
 
 Development follows an incremental PR roadmap. Current focus: **PR #14 — Android App Distribution with EAS Build**. See [ROADMAP.md](ROADMAP.md) for the full plan.
 
+## Try the app on Android
+
+Download the standalone APK. No Expo account, development environment, or internet connection is required to use the installed application (you only need network once to download the file).
+
+Open this Expo build page on your Android device:
+
+https://expo.dev/accounts/cariocaphil/projects/react-native-micro-journal-app/builds/5ea971e6-4315-4fe5-949d-77f17cc90598
+
+Allow installation from the browser if prompted, then launch **Micro Journal**. No Metro or Expo Go is required afterward.
+
+Each EAS build has a fixed URL. Publishing another preview creates a new URL — it does not change the previous one. After you share a newer preview, **manually update** this README link so visitors get the intended build.
+
 ## Requirements
 
 - Node.js **22.13+** (see `.nvmrc`; Expo SDK 58 minimum)
@@ -44,15 +56,7 @@ npm run eas:android:production  # AAB (future Play; not required for device side
 
 ## Standalone Android distribution (preview APK)
 
-Use this path to install and run Micro Journal on a Samsung Galaxy **without** Metro, Expo Go, or a development computer after the APK is installed.
-
-### Try on Android
-
-Open this Expo build page on your Android device to download and install the latest preview APK (no Expo account or Metro required):
-
-https://expo.dev/accounts/cariocaphil/projects/react-native-micro-journal-app/builds/7c0d2b4a-3976-4808-bd0d-c71bbc9fefed
-
-Allow installation from the browser if prompted, then launch **Micro Journal**. Newer preview builds replace this link when you run `npm run eas:android:preview` again.
+For end users, use [Try the app on Android](#try-the-app-on-android). The steps below are for developers building and distributing a new preview APK.
 
 ### Build your own preview APK
 
@@ -83,7 +87,7 @@ Allow installation from the browser if prompted, then launch **Micro Journal**. 
 
    On first Android build, EAS CLI may prompt to generate and manage a keystore. Accept EAS-managed credentials for a consistent signing key across later preview/production builds. **Never commit** keystores, `credentials.json`, or signing secrets.
 
-5. When the build finishes, open the Expo build page, download the APK (or use the install QR code), and sideload it on the device. Update the [Try on Android](#try-on-android) link in this README when you publish a newer preview for others to install.
+5. When the build finishes, open the Expo build page, download the APK (or use the install QR code), and sideload it on the device. Manually replace the URL under [Try the app on Android](#try-the-app-on-android) with the new build’s fixed link before sharing that preview with others.
 
 6. Launch **Micro Journal** on the device. No Metro server is required.
 
