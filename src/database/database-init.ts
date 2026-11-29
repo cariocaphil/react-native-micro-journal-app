@@ -11,6 +11,7 @@ import {
   type DatabaseEncryptionKeyHex,
 } from './database-encryption-key';
 import { journalDatabaseFileExists } from './database-files';
+import { logDatabaseInit, sanitizeErrorForLog } from './database-init-diagnostics';
 import { DatabaseInitError, DatabaseInitErrorCode } from './database-init-error';
 
 export type InitializeJournalDatabaseOptions = {
@@ -52,7 +53,7 @@ async function openEncryptedDatabase(
   options: InitializeJournalDatabaseOptions,
 ): Promise<SQLiteDatabase> {
   try {
-    return await openJournalDatabase(
+    const db = await openJournalDatabase(
       DEFAULT_DATABASE_NAME,
       {
         encryptionKeyHex: keyHex,
@@ -61,7 +62,13 @@ async function openEncryptedDatabase(
       },
       options.directory,
     );
+    logDatabaseInit('keyed_open', { success: true });
+    return db;
   } catch (error) {
+    logDatabaseInit('keyed_open', {
+      success: false,
+      error: sanitizeErrorForLog(error),
+    });
     if (error instanceof DatabaseInitError) {
       throw error;
     }
@@ -95,17 +102,28 @@ async function probeUnkeyedReadable(
 
     try {
       await probe.getFirstAsync(UNKEYED_READABILITY_PROBE_SQL);
+      logDatabaseInit('unkeyed_probe', { kind: 'readable' });
       return { kind: 'readable' };
     } catch (error) {
       if (isRecognizedDatabaseRejection(error)) {
+        logDatabaseInit('unkeyed_probe', { kind: 'unreadable' });
         return { kind: 'unreadable' };
       }
+      logDatabaseInit('unkeyed_probe', {
+        kind: 'inconclusive',
+        error: sanitizeErrorForLog(error),
+      });
       return { kind: 'inconclusive', cause: error };
     }
   } catch (error) {
     if (isRecognizedDatabaseRejection(error)) {
+      logDatabaseInit('unkeyed_probe', { kind: 'unreadable' });
       return { kind: 'unreadable' };
     }
+    logDatabaseInit('unkeyed_probe', {
+      kind: 'inconclusive',
+      error: sanitizeErrorForLog(error),
+    });
     return { kind: 'inconclusive', cause: error };
   } finally {
     await closeDatabaseQuietly(probe);
@@ -136,6 +154,7 @@ async function assertIndependentUnkeyedAccessRejected(
 async function createFreshEncryptedDatabase(
   options: InitializeJournalDatabaseOptions,
 ): Promise<SQLiteDatabase> {
+  logDatabaseInit('fresh_create');
   const keyHex = await getOrCreateDatabaseKey();
   let db: SQLiteDatabase | null = await openEncryptedDatabase(keyHex, options);
 
@@ -158,10 +177,15 @@ async function createFreshEncryptedDatabase(
 export async function initializeJournalDatabase(
   options: InitializeJournalDatabaseOptions = {},
 ): Promise<SQLiteDatabase> {
-  if (!journalDatabaseFileExists(options.directory)) {
+  logDatabaseInit('init_start');
+  const fileExists = journalDatabaseFileExists(options.directory);
+  logDatabaseInit('file_exists', { exists: fileExists });
+
+  if (!fileExists) {
     return createFreshEncryptedDatabase(options);
   }
 
+  logDatabaseInit('existing_file');
   const plaintextProbe = await probeUnkeyedReadable(options);
   switch (plaintextProbe.kind) {
     case 'readable':

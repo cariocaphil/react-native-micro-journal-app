@@ -1,6 +1,7 @@
 import * as Crypto from 'expo-crypto';
 import * as SecureStore from 'expo-secure-store';
 
+import { logDatabaseInit, sanitizeErrorForLog } from './database-init-diagnostics';
 import { DatabaseInitError, DatabaseInitErrorCode } from './database-init-error';
 
 export const DATABASE_ENCRYPTION_KEY_SECURE_STORE_KEY = 'micro_journal.db_encryption_key.v1';
@@ -59,6 +60,10 @@ export async function getExistingDatabaseKey(): Promise<DatabaseEncryptionKeyHex
   try {
     raw = await SecureStore.getItemAsync(DATABASE_ENCRYPTION_KEY_SECURE_STORE_KEY);
   } catch (cause) {
+    logDatabaseInit('key_get', {
+      success: false,
+      error: sanitizeErrorForLog(cause),
+    });
     throw new DatabaseInitError(
       DatabaseInitErrorCode.KeyStoreFailed,
       'Failed to read the database encryption key from secure storage',
@@ -67,10 +72,21 @@ export async function getExistingDatabaseKey(): Promise<DatabaseEncryptionKeyHex
   }
 
   if (raw == null || raw.length === 0) {
+    logDatabaseInit('key_get', { status: 'absent' });
     return null;
   }
 
-  return assertValidDatabaseEncryptionKeyHex(raw);
+  try {
+    const keyHex = assertValidDatabaseEncryptionKeyHex(raw);
+    logDatabaseInit('key_get', { status: 'found' });
+    return keyHex;
+  } catch (error) {
+    logDatabaseInit('key_get', {
+      status: 'invalid',
+      error: sanitizeErrorForLog(error),
+    });
+    throw error;
+  }
 }
 
 /**
@@ -88,6 +104,10 @@ export async function getOrCreateDatabaseKey(): Promise<DatabaseEncryptionKeyHex
   try {
     await SecureStore.setItemAsync(DATABASE_ENCRYPTION_KEY_SECURE_STORE_KEY, keyHex);
   } catch (cause) {
+    logDatabaseInit('key_create', {
+      success: false,
+      error: sanitizeErrorForLog(cause),
+    });
     throw new DatabaseInitError(
       DatabaseInitErrorCode.KeyStoreFailed,
       'Failed to store the database encryption key in secure storage',
@@ -95,5 +115,6 @@ export async function getOrCreateDatabaseKey(): Promise<DatabaseEncryptionKeyHex
     );
   }
 
+  logDatabaseInit('key_create', { success: true });
   return keyHex;
 }

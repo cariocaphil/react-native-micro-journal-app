@@ -5,6 +5,7 @@ import {
   toSqlCipherKeyLiteral,
   type DatabaseEncryptionKeyHex,
 } from './database-encryption-key';
+import { logDatabaseInit, sanitizeErrorForLog } from './database-init-diagnostics';
 import { DatabaseInitError, DatabaseInitErrorCode } from './database-init-error';
 import { applyMigrations } from './migrations';
 
@@ -27,11 +28,16 @@ export type OpenJournalDatabaseOptions = SQLite.SQLiteOpenOptions & {
 async function requireSqlCipher(db: SQLite.SQLiteDatabase): Promise<void> {
   const cipher = await db.getFirstAsync<{ cipher_version: string }>('PRAGMA cipher_version');
   if (cipher == null || cipher.cipher_version == null || cipher.cipher_version.length === 0) {
+    logDatabaseInit('sqlcipher_check', { available: false });
     throw new DatabaseInitError(
       DatabaseInitErrorCode.SqlcipherUnavailable,
       'SQLCipher is not available in this build. Set useSQLCipher in the expo-sqlite config plugin and rebuild with a development build.',
     );
   }
+  logDatabaseInit('sqlcipher_check', {
+    available: true,
+    cipherVersion: cipher.cipher_version,
+  });
 }
 
 /**
@@ -63,31 +69,51 @@ export async function openJournalDatabase(
     ...sqliteOptions
   } = options ?? {};
 
-  const db = await SQLite.openDatabaseAsync(databaseName, sqliteOptions, directory);
+  const keyed = encryptionKeyHex != null;
+  let stage = 'sqlite_open';
+  let db: SQLite.SQLiteDatabase | null = null;
 
   try {
+    db = await SQLite.openDatabaseAsync(databaseName, sqliteOptions, directory);
+    logDatabaseInit('sqlite_open', { success: true, keyed });
+
     if (!skipSqlCipherAvailabilityCheck) {
+      stage = 'sqlcipher_check';
       await requireSqlCipher(db);
     }
 
     if (encryptionKeyHex != null) {
+      stage = 'apply_key';
       await applyDatabaseEncryptionKey(db, encryptionKeyHex);
+      logDatabaseInit('apply_key', { success: true });
     }
 
     if (!skipWal) {
+      stage = 'wal';
       await db.execAsync('PRAGMA journal_mode = WAL');
+      logDatabaseInit('wal', { success: true });
     }
 
     if (!skipMigrations) {
+      stage = 'migrations';
+      logDatabaseInit('migrations', { status: 'start' });
       await applyMigrations(db);
+      logDatabaseInit('migrations', { status: 'success' });
     }
 
     return db;
   } catch (error) {
-    try {
-      await db.closeAsync();
-    } catch {
-      // Prefer the original open/unlock error.
+    logDatabaseInit('open_pipeline_failed', {
+      stage,
+      keyed,
+      error: sanitizeErrorForLog(error),
+    });
+    if (db != null) {
+      try {
+        await db.closeAsync();
+      } catch {
+        // Prefer the original open/unlock error.
+      }
     }
     throw error;
   }

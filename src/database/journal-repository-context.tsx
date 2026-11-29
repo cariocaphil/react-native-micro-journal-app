@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 
 import { initializeJournalDatabase } from '@/database/database-init';
+import { logDatabaseInit, sanitizeErrorForLog } from '@/database/database-init-diagnostics';
 import { toDatabaseInitError } from '@/database/database-init-error';
 import {
   createJournalRepository,
@@ -93,10 +94,15 @@ export function JournalRepositoryProvider({
         if (cancelled) {
           return;
         }
+        const initError = toDatabaseInitError(cause);
+        logDatabaseInit('init_failed', {
+          code: initError.code,
+          error: sanitizeErrorForLog(initError),
+        });
         setAsyncState({
           status: JournalRepositoryStatus.Error,
           repository: null,
-          error: toDatabaseInitError(cause),
+          error: initError,
         });
       }
     }
