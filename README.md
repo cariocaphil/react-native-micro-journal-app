@@ -5,7 +5,7 @@
 
 Offline-first personal journal app built with [Expo](https://expo.dev), TypeScript, and [Expo Router](https://docs.expo.dev/router/introduction/).
 
-Development follows an incremental PR roadmap. Current focus: **PR #15 — Dark Mode, Accessibility & UX**. See [ROADMAP.md](ROADMAP.md) for the full plan.
+Development follows an incremental PR roadmap. Current focus: **PR #15 — Dark Mode, Accessibility & UX** (`feature/15-dark-light-mode`). See [ROADMAP.md](ROADMAP.md) for the full plan.
 
 ## Try the app on Android
 
@@ -174,6 +174,7 @@ Automated Jest tests use mocks and `expo-sqlite-mock` / better-sqlite3. The foll
 - End-to-end unlock → journal CRUD → relock on a SQLCipher-enabled binary
 - Standalone preview launch without Metro
 - In-place APK updates that preserve journal entries
+- System / Light / Dark appearance switching and preference persistence after process death (see [Manual verification](#manual-verification-samsung-galaxy--eas) items 9–11)
 
 CI does **not** run EAS builds or install APKs.
 
@@ -318,7 +319,7 @@ The app follows the device appearance by default (`userInterfaceStyle: automatic
 - Codecov upload is best-effort in CI (`fail_ci_if_error: false`); missing `CODECOV_TOKEN` does not fail quality gates
 - Some Android 12+ OEMs may still allow limited device-to-device transfers despite `allowBackup=false`
 - Biometric lock clears the TanStack Query journal cache but does not wipe all process memory or close the open database connection
-- Google Play publication, iOS distribution, EAS Update / OTA, and CI-triggered EAS builds are out of scope for PR #14
+- Google Play publication, iOS distribution, EAS Update / OTA, and CI-triggered EAS builds remain out of scope for current distribution
 - EAS-managed signing credentials are not stored in this repository; losing or rotating the keystore without a matching update path can block in-place upgrades
 
 ## Learn more

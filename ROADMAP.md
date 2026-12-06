@@ -104,7 +104,7 @@ Configure and document standalone Android distribution via EAS Build: `preview` 
 
 ### PR #15 — Dark Mode, Accessibility & UX (In progress)
 
-**Branch:** `feature/15-ui-polish`
+**Branch:** `feature/15-dark-light-mode`
 
 Extend the existing semantic theme with System/Light/Dark appearance preference (AsyncStorage), Settings UI, navigation/status-bar integration, and focused tests. Keep journal encryption and biometric auth unchanged. Broader keyboard/empty-state polish remains optional follow-up within this milestone.
 
