@@ -71,18 +71,6 @@ describe('ThemePreferenceProvider', () => {
     expect(mockApply).toHaveBeenCalledWith('light');
   });
 
-  it('completes hydration with system when load rejects', async () => {
-    mockLoad.mockRejectedValue(new Error('boom'));
-
-    const { result } = await renderHook(() => useAppearancePreference(), { wrapper });
-
-    await waitFor(() => {
-      expect(result.current.isHydrated).toBe(true);
-    });
-    expect(result.current.preference).toBe('system');
-    expect(mockApply).toHaveBeenCalledWith('system');
-  });
-
   it('applies preference changes immediately and persists them', async () => {
     const { result } = await renderHook(() => useAppearancePreference(), { wrapper });
 

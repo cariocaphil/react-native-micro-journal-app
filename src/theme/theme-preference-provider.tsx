@@ -44,26 +44,14 @@ export function ThemePreferenceProvider({ children }: ThemePreferenceProviderPro
     let cancelled = false;
 
     async function hydrate() {
-      try {
-        const loaded = await loadAppearancePreference();
-        if (cancelled) {
-          return;
-        }
-
-        setPreferenceState(loaded);
-        applyAppearancePreference(loaded);
-      } catch {
-        if (cancelled) {
-          return;
-        }
-
-        setPreferenceState(DEFAULT_APPEARANCE_PREFERENCE);
-        applyAppearancePreference(DEFAULT_APPEARANCE_PREFERENCE);
-      } finally {
-        if (!cancelled) {
-          setIsHydrated(true);
-        }
+      const loaded = await loadAppearancePreference();
+      if (cancelled) {
+        return;
       }
+
+      setPreferenceState(loaded);
+      applyAppearancePreference(loaded);
+      setIsHydrated(true);
     }
 
     void hydrate();
