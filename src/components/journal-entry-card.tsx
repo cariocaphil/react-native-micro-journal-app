@@ -39,7 +39,7 @@ export function JournalEntryCard({ entry, onPress }: JournalEntryCardProps) {
   const cardStyle = [
     styles.card,
     {
-      backgroundColor: theme.inputBackground,
+      backgroundColor: theme.surface,
       borderColor: theme.border,
     },
   ];

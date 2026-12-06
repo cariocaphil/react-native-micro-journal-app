@@ -44,13 +44,13 @@ export function MoodSelector({
               style={({ pressed }) => [
                 styles.moodOption,
                 {
-                  borderColor: selected ? theme.primary : theme.border,
-                  backgroundColor: selected ? theme.primary : theme.inputBackground,
-                  opacity: pressed ? 0.85 : 1,
+                  borderColor: selected ? theme.selected : theme.border,
+                  backgroundColor: selected ? theme.selected : theme.inputBackground,
+                  opacity: disabled ? 0.5 : pressed ? 0.85 : 1,
                 },
               ]}>
               <ThemedText
-                style={[styles.moodLabel, { color: selected ? theme.onPrimary : theme.text }]}>
+                style={[styles.moodLabel, { color: selected ? theme.onSelected : theme.text }]}>
                 {moodLabel}
               </ThemedText>
             </Pressable>

@@ -1,5 +1,6 @@
 /**
  * Semantic colors and spacing used across the app (light and dark).
+ * Add tokens only when a concrete UI consumer needs them.
  */
 
 export const Colors = {
@@ -12,6 +13,11 @@ export const Colors = {
     border: '#C8CCD2',
     inputBackground: '#F4F5F7',
     error: '#B42318',
+    surface: '#F4F5F7',
+    placeholder: '#60646C',
+    destructive: '#B42318',
+    selected: '#1B6BC7',
+    onSelected: '#ffffff',
   },
   dark: {
     text: '#ffffff',
@@ -22,6 +28,11 @@ export const Colors = {
     border: '#3A3F47',
     inputBackground: '#1A1C20',
     error: '#F97066',
+    surface: '#1A1C20',
+    placeholder: '#B0B4BA',
+    destructive: '#F97066',
+    selected: '#4B9BFF',
+    onSelected: '#000000',
   },
 } as const;
 

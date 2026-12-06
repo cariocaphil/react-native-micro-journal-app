@@ -5,7 +5,7 @@
 
 Offline-first personal journal app built with [Expo](https://expo.dev), TypeScript, and [Expo Router](https://docs.expo.dev/router/introduction/).
 
-Development follows an incremental PR roadmap. Current focus: **PR #14 — Android App Distribution with EAS Build**. See [ROADMAP.md](ROADMAP.md) for the full plan.
+Development follows an incremental PR roadmap. Current focus: **PR #15 — Dark Mode, Accessibility & UX**. See [ROADMAP.md](ROADMAP.md) for the full plan.
 
 ## Try the app on Android
 
@@ -267,6 +267,9 @@ These checks are **physical-device** (or emulator) procedures. They are separate
 6. Enable airplane mode — create/list/edit/delete still work offline.
 7. Confirm UI strings still follow the active locale (i18n).
 8. Background the app until it locks; unlock again successfully.
+9. In **Settings → Appearance**, switch System / Light / Dark and confirm the UI, navigation chrome, status bar, and biometric lock update immediately.
+10. With Appearance set to **System**, change the Android system dark/light setting and confirm the app follows it.
+11. Set an explicit Light or Dark preference, force-quit, and reopen — the preference persists.
 
 ### SQLCipher encryption (PR #12 invariants)
 
@@ -293,12 +296,17 @@ Expo Go and `com.cariocaphil.microjournal` are different apps. Journal data crea
 | `src/app/` | Expo Router screens and layouts only |
 | `src/auth/` | Biometric capability + lock provider |
 | `src/components/` | Shared UI components |
-| `src/constants/` | Theme tokens and shared constants |
+| `src/constants/` | Semantic theme color tokens and spacing |
+| `src/theme/` | Appearance preference (System/Light/Dark), AsyncStorage persistence |
 | `src/database/` | SQLite/SQLCipher init, key management, migrations, repository |
 | `src/domain/` | Domain models and Zod validation |
 | `src/hooks/` | Screen/data hooks |
 | `src/journal/` | Journal helpers, query keys, and colocated tests |
 | `src/i18n/` | Translations |
+
+## Appearance
+
+The app follows the device appearance by default (`userInterfaceStyle: automatic`). Users can override to Light or Dark in **Settings**. The preference is stored in AsyncStorage (not the encrypted journal database). `Appearance.setColorScheme` applies the choice so React Native’s `useColorScheme`, navigation chrome, and native dialogs stay aligned.
 
 ## Known limitations
 

@@ -5,6 +5,7 @@ import { useBiometricAuth } from '@/auth/biometric-auth-provider';
 import { RootNavigator } from '@/components/root-navigator';
 import { useJournalRepositoryStatus } from '@/database/journal-repository-context';
 import { JournalRepositoryStatus } from '@/database/journal-repository-status';
+import { useAppearancePreference } from '@/hooks/use-appearance-preference';
 
 const mockHideAsync = jest.fn(() => Promise.resolve());
 
@@ -22,7 +23,14 @@ jest.mock('expo-router', () => {
   Stack.Screen = function StackScreen() {
     return null;
   };
-  return { Stack };
+  return {
+    Stack,
+    router: {
+      push: jest.fn(),
+      back: jest.fn(),
+      replace: jest.fn(),
+    },
+  };
 });
 
 jest.mock('@/database/journal-repository-context', () => ({
@@ -31,6 +39,10 @@ jest.mock('@/database/journal-repository-context', () => ({
 
 jest.mock('@/auth/biometric-auth-provider', () => ({
   useBiometricAuth: jest.fn(),
+}));
+
+jest.mock('@/hooks/use-appearance-preference', () => ({
+  useAppearancePreference: jest.fn(),
 }));
 
 jest.mock('@/components/biometric-lock-screen', () => {
@@ -46,6 +58,7 @@ jest.mock('@/components/biometric-lock-screen', () => {
 
 const mockUseJournalRepositoryStatus = jest.mocked(useJournalRepositoryStatus);
 const mockUseBiometricAuth = jest.mocked(useBiometricAuth);
+const mockUseAppearancePreference = jest.mocked(useAppearancePreference);
 
 function mockAuth(status: 'checking' | 'locked' | 'authenticating' | 'unlocked' | 'unavailable') {
   mockUseBiometricAuth.mockReturnValue({
@@ -56,12 +69,22 @@ function mockAuth(status: 'checking' | 'locked' | 'authenticating' | 'unlocked' 
   });
 }
 
+function mockAppearance(isHydrated = true) {
+  mockUseAppearancePreference.mockReturnValue({
+    preference: 'system',
+    isHydrated,
+    setPreference: jest.fn(),
+  });
+}
+
 describe('RootNavigator', () => {
   beforeEach(() => {
     mockHideAsync.mockClear();
     mockUseJournalRepositoryStatus.mockReset();
     mockUseBiometricAuth.mockReset();
+    mockUseAppearancePreference.mockReset();
     mockAuth('unlocked');
+    mockAppearance(true);
   });
 
   it('renders nothing and keeps the splash while loading', async () => {
@@ -78,6 +101,21 @@ describe('RootNavigator', () => {
     expect(screen.queryByText('Unable to open journal')).toBeNull();
     expect(screen.queryByText('App stack')).toBeNull();
     expect(screen.queryByText('Biometric lock screen')).toBeNull();
+    expect(mockHideAsync).not.toHaveBeenCalled();
+  });
+
+  it('keeps the splash while appearance preference is hydrating', async () => {
+    mockAppearance(false);
+    mockUseJournalRepositoryStatus.mockReturnValue({
+      status: JournalRepositoryStatus.Ready,
+      repository: {} as never,
+      error: null,
+      retry: jest.fn(),
+    });
+
+    const view = await render(<RootNavigator />);
+
+    expect(view.toJSON()).toBeNull();
     expect(mockHideAsync).not.toHaveBeenCalled();
   });
 

@@ -13,7 +13,19 @@
     "home": "Micro Journal",
     "newEntry": "New Entry",
     "entry": "Entry",
-    "editEntry": "Edit Entry"
+    "editEntry": "Edit Entry",
+    "settings": "Settings"
+  },
+  "settings": {
+    "title": "Settings",
+    "appearance": {
+      "title": "Appearance",
+      "description": "Choose how Micro Journal looks. System follows your device setting.",
+      "system": "System",
+      "light": "Light",
+      "dark": "Dark",
+      "selected": "Selected"
+    }
   },
   "home": {
     "title": "Micro Journal",
@@ -90,6 +102,11 @@
     "cancel": "Cancel",
     "save": "Save",
     "unlock": "Unlock",
-    "unlocking": "Unlocking"
+    "unlocking": "Unlocking",
+    "openSettings": "Open settings",
+    "appearanceOptions": "Appearance",
+    "appearanceSystem": "System appearance",
+    "appearanceLight": "Light appearance",
+    "appearanceDark": "Dark appearance"
   }
 }

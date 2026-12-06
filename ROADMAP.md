@@ -102,10 +102,10 @@ Add a GitHub Actions CI workflow on pull requests and pushes to `main`: reproduc
 
 Configure and document standalone Android distribution via EAS Build: `preview` APK for Metro-free device installs, `production` AAB for future Play packaging, remote `versionCode` auto-increment, signing-key and application-ID update semantics, and a physical-device verification checklist. No Google Play publication, iOS distribution, EAS Update, or CI-triggered EAS builds.
 
-### PR #15 — Dark Mode, Accessibility & UX (Planned)
+### PR #15 — Dark Mode, Accessibility & UX (In progress)
 
 **Branch:** `feature/15-ui-polish`
 
-Refine the existing light/dark theme implementation, improve accessibility, keyboard interactions, empty states, and overall usability.
+Extend the existing semantic theme with System/Light/Dark appearance preference (AsyncStorage), Settings UI, navigation/status-bar integration, and focused tests. Keep journal encryption and biometric auth unchanged. Broader keyboard/empty-state polish remains optional follow-up within this milestone.
 
 **Milestone:** Privacy-focused offline journal.

@@ -13,6 +13,11 @@ jest.mock('@/hooks/use-theme', () => ({
     border: '#C8CCD2',
     inputBackground: '#F4F5F7',
     error: '#B42318',
+    surface: '#F4F5F7',
+    placeholder: '#60646C',
+    destructive: '#B42318',
+    selected: '#1B6BC7',
+    onSelected: '#ffffff',
   }),
 }));
 

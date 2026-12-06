@@ -69,7 +69,9 @@ export function JournalDatabaseErrorScreen() {
               { backgroundColor: theme.primary, opacity: pressed ? 0.85 : 1 },
             ]}
           >
-            <ThemedText style={styles.retryLabel}>{t('common.retry')}</ThemedText>
+            <ThemedText style={[styles.retryLabel, { color: theme.onPrimary }]}>
+              {t('common.retry')}
+            </ThemedText>
           </Pressable>
         ) : null}
       </SafeAreaView>
@@ -98,7 +100,6 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
   retryLabel: {
-    color: '#ffffff',
     fontWeight: '600',
   },
 });
