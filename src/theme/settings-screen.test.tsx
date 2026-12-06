@@ -2,11 +2,11 @@ import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
 import SettingsScreen from '@/app/settings';
-import { useAppearancePreference } from '@/hooks/use-appearance-preference';
+import { useAppearancePreference } from '@/theme/theme-preference-provider';
 
 const mockSetPreference = jest.fn();
 
-jest.mock('@/hooks/use-appearance-preference', () => ({
+jest.mock('@/theme/theme-preference-provider', () => ({
   useAppearancePreference: jest.fn(),
 }));
 

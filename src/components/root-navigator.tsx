@@ -10,7 +10,7 @@ import { JournalDatabaseErrorScreen } from '@/components/journal-database-error-
 import { ThemedText } from '@/components/themed-text';
 import { useJournalRepositoryStatus } from '@/database/journal-repository-context';
 import { JournalRepositoryStatus } from '@/database/journal-repository-status';
-import { useAppearancePreference } from '@/hooks/use-appearance-preference';
+import { useAppearancePreference } from '@/theme/theme-preference-provider';
 
 export function RootNavigator() {
   const { t } = useTranslation();

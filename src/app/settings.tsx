@@ -6,7 +6,7 @@ import { AppearancePreferenceSelector } from '@/components/appearance-preference
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
-import { useAppearancePreference } from '@/hooks/use-appearance-preference';
+import { useAppearancePreference } from '@/theme/theme-preference-provider';
 
 export default function SettingsScreen() {
   const { t } = useTranslation();
