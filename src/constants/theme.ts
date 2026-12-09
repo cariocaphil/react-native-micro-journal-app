@@ -46,6 +46,26 @@ export const Colors = {
 
 export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
 
+export type ResolvedColorScheme = keyof typeof Colors;
+
+export const RESOLVED_COLOR_SCHEMES = {
+  light: 'light',
+  dark: 'dark',
+} as const satisfies { [K in ResolvedColorScheme]: K };
+
+/** Maps RN useColorScheme() (nullable) to a Colors palette key. */
+export function resolveColorScheme(
+  scheme: string | null | undefined,
+): ResolvedColorScheme {
+  return scheme === RESOLVED_COLOR_SCHEMES.dark
+    ? RESOLVED_COLOR_SCHEMES.dark
+    : RESOLVED_COLOR_SCHEMES.light;
+}
+
+export function isDarkColorScheme(scheme: ResolvedColorScheme): boolean {
+  return scheme === RESOLVED_COLOR_SCHEMES.dark;
+}
+
 export const Spacing = {
   half: 2,
   one: 4,

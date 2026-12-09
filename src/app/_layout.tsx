@@ -8,7 +8,7 @@ import { useState } from 'react';
 
 import { BiometricAuthProvider } from '@/auth/biometric-auth-provider';
 import { RootNavigator } from '@/components/root-navigator';
-import { Colors } from '@/constants/theme';
+import { Colors, isDarkColorScheme, resolveColorScheme } from '@/constants/theme';
 import { JournalRepositoryProvider } from '@/database/journal-repository-context';
 import { createAppQueryClient } from '@/database/query-client';
 import { useColorScheme } from '@/hooks/use-color-scheme';
@@ -19,10 +19,9 @@ import { AppearancePreferenceProvider } from '@/theme/appearance-preference-prov
 SplashScreen.preventAutoHideAsync();
 
 function RootLayoutNav() {
-  const colorScheme = useColorScheme();
-  const scheme = colorScheme === 'dark' ? 'dark' : 'light';
+  const scheme = resolveColorScheme(useColorScheme());
   const colors = Colors[scheme];
-  const base = scheme === 'dark' ? DarkTheme : DefaultTheme;
+  const base = isDarkColorScheme(scheme) ? DarkTheme : DefaultTheme;
   const [queryClient] = useState(() => createAppQueryClient());
 
   const navigationTheme = {
@@ -39,7 +38,7 @@ function RootLayoutNav() {
 
   return (
     <ThemeProvider value={navigationTheme}>
-      <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
+      <StatusBar style="auto" />
       <JournalRepositoryProvider>
         <QueryClientProvider client={queryClient}>
           <BiometricAuthProvider>
