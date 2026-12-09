@@ -40,6 +40,16 @@ export function AppearancePreferenceSelector({
       style={styles.list}>
       {APPEARANCE_PREFERENCES.map((option) => {
         const selected = option === value;
+
+        const optionStyle = ({ pressed }: { pressed: boolean }) => [
+          styles.option,
+          {
+            borderColor: selected ? theme.selected : theme.border,
+            backgroundColor: selected ? theme.surface : theme.background,
+            opacity: pressed ? 0.85 : 1,
+          },
+        ];
+
         return (
           <Pressable
             key={option}
@@ -47,14 +57,7 @@ export function AppearancePreferenceSelector({
             accessibilityState={{ selected }}
             accessibilityLabel={t(PREFERENCE_A11Y_KEYS[option])}
             onPress={() => onChange(option)}
-            style={({ pressed }) => [
-              styles.option,
-              {
-                borderColor: selected ? theme.selected : theme.border,
-                backgroundColor: selected ? theme.surface : theme.background,
-                opacity: pressed ? 0.85 : 1,
-              },
-            ]}>
+            style={optionStyle}>
             <ThemedText type="smallBold" style={styles.optionLabel}>
               {t(PREFERENCE_LABEL_KEYS[option])}
             </ThemedText>
