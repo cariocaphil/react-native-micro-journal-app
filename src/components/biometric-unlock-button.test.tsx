@@ -2,23 +2,10 @@ import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
 import { BiometricUnlockButton } from '@/components/biometric-unlock-button';
+import { mockLightTheme } from '@/theme/test-theme';
 
 jest.mock('@/hooks/use-theme', () => ({
-  useTheme: () => ({
-    text: '#000000',
-    background: '#ffffff',
-    textSecondary: '#60646C',
-    primary: '#1B6BC7',
-    onPrimary: '#ffffff',
-    border: '#C8CCD2',
-    inputBackground: '#F4F5F7',
-    error: '#B42318',
-    surface: '#F4F5F7',
-    placeholder: '#60646C',
-    destructive: '#B42318',
-    selected: '#1B6BC7',
-    onSelected: '#ffffff',
-  }),
+  useTheme: () => mockLightTheme,
 }));
 
 describe('BiometricUnlockButton', () => {

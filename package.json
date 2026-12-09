@@ -87,7 +87,8 @@
       "!src/**/*.test.{ts,tsx}",
       "!src/app/**",
       "!**/test-utils.ts",
-      "!**/test-query-provider.tsx"
+      "!**/test-query-provider.tsx",
+      "!**/test-theme.ts"
     ],
     "coveragePathIgnorePatterns": [
       "/node_modules/",

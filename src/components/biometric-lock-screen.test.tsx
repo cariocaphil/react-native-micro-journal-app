@@ -3,6 +3,7 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 
 import { useBiometricAuth, type AuthStatus } from '@/auth/biometric-auth-provider';
 import { BiometricLockScreen } from '@/components/biometric-lock-screen';
+import { mockLightTheme } from '@/theme/test-theme';
 
 const mockUnlock = jest.fn<() => Promise<void>>();
 const mockClearError = jest.fn();
@@ -12,21 +13,7 @@ jest.mock('@/auth/biometric-auth-provider', () => ({
 }));
 
 jest.mock('@/hooks/use-theme', () => ({
-  useTheme: () => ({
-    text: '#000000',
-    background: '#ffffff',
-    textSecondary: '#60646C',
-    primary: '#1B6BC7',
-    onPrimary: '#ffffff',
-    border: '#C8CCD2',
-    inputBackground: '#F4F5F7',
-    error: '#B42318',
-    surface: '#F4F5F7',
-    placeholder: '#60646C',
-    destructive: '#B42318',
-    selected: '#1B6BC7',
-    onSelected: '#ffffff',
-  }),
+  useTheme: () => mockLightTheme,
 }));
 
 const mockUseBiometricAuth = jest.mocked(useBiometricAuth);
