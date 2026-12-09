@@ -4,20 +4,14 @@ import { ThemeColor } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 export type ThemedTextProps = TextProps & {
-  type?: 'default' | 'title' | 'small' | 'smallBold' | 'subtitle' | 'link' | 'linkPrimary';
+  type?: 'default' | 'title' | 'small' | 'smallBold' | 'subtitle' | 'link';
   themeColor?: ThemeColor;
 };
 
 export function ThemedText({ style, type = 'default', themeColor, ...rest }: ThemedTextProps) {
   const theme = useTheme();
-  const resolvedColor =
-    themeColor !== undefined
-      ? theme[themeColor]
-      : type === 'linkPrimary'
-        ? theme.primary
-        : theme.text;
 
-  return <Text style={[{ color: resolvedColor }, styles[type], style]} {...rest} />;
+  return <Text style={[{ color: theme[themeColor ?? 'text'] }, styles[type], style]} {...rest} />;
 }
 
 const styles = StyleSheet.create({
@@ -47,10 +41,6 @@ const styles = StyleSheet.create({
     fontWeight: 600,
   },
   link: {
-    lineHeight: 30,
-    fontSize: 14,
-  },
-  linkPrimary: {
     lineHeight: 30,
     fontSize: 14,
   },
