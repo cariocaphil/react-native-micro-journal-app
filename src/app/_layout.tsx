@@ -13,7 +13,7 @@ import { JournalRepositoryProvider } from '@/database/journal-repository-context
 import { createAppQueryClient } from '@/database/query-client';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { JournalQueryCacheGuard } from '@/journal/journal-query-cache-guard';
-import { ThemePreferenceProvider } from '@/theme/theme-preference-provider';
+import { AppearancePreferenceProvider } from '@/theme/appearance-preference-provider';
 
 // Keep the native splash visible until the journal database is ready (or fails).
 SplashScreen.preventAutoHideAsync();
@@ -54,8 +54,8 @@ function RootLayoutNav() {
 
 export default function RootLayout() {
   return (
-    <ThemePreferenceProvider>
+    <AppearancePreferenceProvider>
       <RootLayoutNav />
-    </ThemePreferenceProvider>
+    </AppearancePreferenceProvider>
   );
 }

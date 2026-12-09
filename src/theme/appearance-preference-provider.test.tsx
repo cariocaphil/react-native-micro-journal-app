@@ -3,9 +3,9 @@ import { act, renderHook, waitFor } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
 
 import {
-  ThemePreferenceProvider,
+  AppearancePreferenceProvider,
   useAppearancePreference,
-} from '@/theme/theme-preference-provider';
+} from '@/theme/appearance-preference-provider';
 
 const mockLoad = jest.fn<() => Promise<'system' | 'light' | 'dark'>>();
 const mockSave = jest.fn<(preference: 'system' | 'light' | 'dark') => Promise<boolean>>();
@@ -21,10 +21,10 @@ jest.mock('@/theme/apply-appearance-preference', () => ({
 }));
 
 function wrapper({ children }: { children: ReactNode }) {
-  return <ThemePreferenceProvider>{children}</ThemePreferenceProvider>;
+  return <AppearancePreferenceProvider>{children}</AppearancePreferenceProvider>;
 }
 
-describe('ThemePreferenceProvider', () => {
+describe('AppearancePreferenceProvider', () => {
   beforeEach(() => {
     mockLoad.mockReset();
     mockSave.mockReset();

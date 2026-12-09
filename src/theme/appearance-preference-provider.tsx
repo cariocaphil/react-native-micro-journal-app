@@ -19,19 +19,19 @@ import {
 } from '@/theme/appearance-storage';
 import { applyAppearancePreference } from '@/theme/apply-appearance-preference';
 
-type ThemePreferenceContextValue = {
+type AppearancePreferenceContextValue = {
   preference: AppearancePreference;
   isHydrated: boolean;
   setPreference: (preference: AppearancePreference) => void;
 };
 
-const ThemePreferenceContext = createContext<ThemePreferenceContextValue | null>(null);
+const AppearancePreferenceContext = createContext<AppearancePreferenceContextValue | null>(null);
 
-type ThemePreferenceProviderProps = {
+type AppearancePreferenceProviderProps = {
   children: ReactNode;
 };
 
-export function ThemePreferenceProvider({ children }: ThemePreferenceProviderProps) {
+export function AppearancePreferenceProvider({ children }: AppearancePreferenceProviderProps) {
   const [preference, setPreferenceState] = useState<AppearancePreference>(
     DEFAULT_APPEARANCE_PREFERENCE,
   );
@@ -68,16 +68,16 @@ export function ThemePreferenceProvider({ children }: ThemePreferenceProviderPro
   }, []);
 
   return (
-    <ThemePreferenceContext.Provider value={{ preference, isHydrated, setPreference }}>
+    <AppearancePreferenceContext.Provider value={{ preference, isHydrated, setPreference }}>
       {children}
-    </ThemePreferenceContext.Provider>
+    </AppearancePreferenceContext.Provider>
   );
 }
 
-export function useAppearancePreference(): ThemePreferenceContextValue {
-  const value = useContext(ThemePreferenceContext);
+export function useAppearancePreference(): AppearancePreferenceContextValue {
+  const value = useContext(AppearancePreferenceContext);
   if (value === null) {
-    throw new Error('useAppearancePreference must be used within ThemePreferenceProvider');
+    throw new Error('useAppearancePreference must be used within AppearancePreferenceProvider');
   }
   return value;
 }

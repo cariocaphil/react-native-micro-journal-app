@@ -5,7 +5,7 @@ import { useBiometricAuth } from '@/auth/biometric-auth-provider';
 import { RootNavigator } from '@/components/root-navigator';
 import { useJournalRepositoryStatus } from '@/database/journal-repository-context';
 import { JournalRepositoryStatus } from '@/database/journal-repository-status';
-import { useAppearancePreference } from '@/theme/theme-preference-provider';
+import { useAppearancePreference } from '@/theme/appearance-preference-provider';
 
 const mockHideAsync = jest.fn(() => Promise.resolve());
 
@@ -41,7 +41,7 @@ jest.mock('@/auth/biometric-auth-provider', () => ({
   useBiometricAuth: jest.fn(),
 }));
 
-jest.mock('@/theme/theme-preference-provider', () => ({
+jest.mock('@/theme/appearance-preference-provider', () => ({
   useAppearancePreference: jest.fn(),
 }));
 
