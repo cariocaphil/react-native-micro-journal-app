@@ -13,7 +13,7 @@ Download the standalone APK. No Expo account, development environment, or intern
 
 Open this Expo build page on your Android device:
 
-https://expo.dev/accounts/cariocaphil/projects/react-native-micro-journal-app/builds/5ea971e6-4315-4fe5-949d-77f17cc90598
+https://expo.dev/accounts/cariocaphil/projects/react-native-micro-journal-app/builds/f353019f-2180-44c8-8242-99fc67d5a11d
 
 Allow installation from the browser if prompted, then launch **Micro Journal**. No Metro or Expo Go is required afterward.
 
