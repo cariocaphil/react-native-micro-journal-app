@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
+import { pressableOpacity } from '@/components/pressable-opacity';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
@@ -46,7 +47,7 @@ export function AppearancePreferenceSelector({
           {
             borderColor: selected ? theme.selected : theme.border,
             backgroundColor: selected ? theme.surface : theme.background,
-            opacity: pressed ? 0.85 : 1,
+            opacity: pressableOpacity(pressed),
           },
         ];
 

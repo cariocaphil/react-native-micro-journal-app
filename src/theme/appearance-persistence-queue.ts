@@ -20,13 +20,14 @@ export function createAppearancePersistenceQueue(
       while (pending !== null) {
         const toWrite = pending;
         pending = null;
-        await save(toWrite);
+        try {
+          await save(toWrite);
+        } catch {
+          // Keep draining newer values; callers treat save failures as non-fatal.
+        }
       }
     } finally {
       writing = false;
-      if (pending !== null) {
-        void drain();
-      }
     }
   }
 

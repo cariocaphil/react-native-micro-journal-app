@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
-import { act, renderHook, waitFor } from '@testing-library/react-native';
-import type { ReactNode } from 'react';
+import { act, render, renderHook, screen, waitFor } from '@testing-library/react-native';
+import { Component, type ErrorInfo, type ReactNode } from 'react';
+import { Text } from 'react-native';
 
 import {
   AppearancePreferenceProvider,
@@ -143,5 +144,79 @@ describe('AppearancePreferenceProvider', () => {
     await waitFor(() => {
       expect(mockSave.mock.calls.map((call) => call[0]).at(-1)).toBe('dark');
     });
+  });
+
+  it('ignores a late load result after unmount', async () => {
+    let resolveLoad: (value: 'system' | 'light' | 'dark') => void = () => undefined;
+    mockLoad.mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          resolveLoad = resolve;
+        }),
+    );
+
+    function Consumer() {
+      useAppearancePreference();
+      return null;
+    }
+
+    const view = await render(
+      <AppearancePreferenceProvider>
+        <Consumer />
+      </AppearancePreferenceProvider>,
+    );
+
+    await act(async () => {
+      view.unmount();
+    });
+
+    await act(async () => {
+      resolveLoad('dark');
+      await Promise.resolve();
+    });
+
+    expect(mockApply).not.toHaveBeenCalled();
+  });
+
+  it('throws when used outside AppearancePreferenceProvider', async () => {
+    const consoleError = jest.spyOn(console, 'error').mockImplementation(() => {});
+
+    class ErrorBoundary extends Component<
+      { children: ReactNode },
+      { message: string | null }
+    > {
+      state: { message: string | null } = { message: null };
+
+      static getDerivedStateFromError(error: Error) {
+        return { message: error.message };
+      }
+
+      componentDidCatch(_error: Error, _info: ErrorInfo) {}
+
+      render() {
+        if (this.state.message) {
+          return <Text>{this.state.message}</Text>;
+        }
+        return this.props.children;
+      }
+    }
+
+    function Consumer() {
+      useAppearancePreference();
+      return <Text>inside</Text>;
+    }
+
+    await render(
+      <ErrorBoundary>
+        <Consumer />
+      </ErrorBoundary>,
+    );
+
+    expect(
+      screen.getByText('useAppearancePreference must be used within AppearancePreferenceProvider'),
+    ).toBeTruthy();
+    expect(screen.queryByText('inside')).toBeNull();
+
+    consoleError.mockRestore();
   });
 });

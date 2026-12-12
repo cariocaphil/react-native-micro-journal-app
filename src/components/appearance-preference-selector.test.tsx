@@ -33,4 +33,5 @@ describe('AppearancePreferenceSelector', () => {
 
     expect(onChange).toHaveBeenCalledWith('dark');
   });
+
 });

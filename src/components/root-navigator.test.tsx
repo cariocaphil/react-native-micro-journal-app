@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
-import { render, screen, waitFor } from '@testing-library/react-native';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { router } from 'expo-router';
 
 import { useBiometricAuth } from '@/auth/biometric-auth-provider';
 import { RootNavigator } from '@/components/root-navigator';
@@ -15,13 +16,17 @@ jest.mock('expo-splash-screen', () => ({
 
 jest.mock('expo-router', () => {
   const React = require('react') as typeof import('react');
-  const { Text } = require('react-native') as typeof import('react-native');
+  const { Text, View } = require('react-native') as typeof import('react-native');
 
-  function Stack() {
-    return React.createElement(Text, null, 'App stack');
+  function Stack({ children }: { children?: React.ReactNode }) {
+    return React.createElement(View, null, React.createElement(Text, null, 'App stack'), children);
   }
-  Stack.Screen = function StackScreen() {
-    return null;
+  Stack.Screen = function StackScreen({
+    options,
+  }: {
+    options?: { headerRight?: () => React.ReactNode };
+  }) {
+    return options?.headerRight?.() ?? null;
   };
   return {
     Stack,
@@ -172,5 +177,21 @@ describe('RootNavigator', () => {
     await waitFor(() => {
       expect(mockHideAsync).toHaveBeenCalledTimes(1);
     });
+  });
+
+  it('navigates to settings from the home header button', async () => {
+    mockUseJournalRepositoryStatus.mockReturnValue({
+      status: JournalRepositoryStatus.Ready,
+      repository: {} as never,
+      error: null,
+      retry: jest.fn(),
+    });
+    mockAuth('unlocked');
+
+    await render(<RootNavigator />);
+
+    await fireEvent.press(screen.getByLabelText('Open settings'));
+
+    expect(router.push).toHaveBeenCalledWith('/settings');
   });
 });

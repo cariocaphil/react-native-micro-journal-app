@@ -46,4 +46,5 @@ describe('MoodSelector', () => {
     await fireEvent.press(moodButton);
     expect(onChange).not.toHaveBeenCalled();
   });
+
 });

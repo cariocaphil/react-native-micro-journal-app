@@ -50,4 +50,33 @@ describe('createAppearancePersistenceQueue', () => {
     expect(save).toHaveBeenCalledWith('light');
     expect(save).toHaveBeenCalledWith('dark');
   });
+
+  it('continues draining after a throwing save while another write is pending', async () => {
+    let releaseFirst: () => void = () => undefined;
+    const firstGate = new Promise<void>((resolve) => {
+      releaseFirst = resolve;
+    });
+    let resolveDarkSaved: () => void = () => undefined;
+    const darkSaved = new Promise<void>((resolve) => {
+      resolveDarkSaved = resolve;
+    });
+
+    const save = jest.fn(async (preference: 'system' | 'light' | 'dark') => {
+      if (preference === 'light') {
+        await firstGate;
+        throw new Error('disk full');
+      }
+      resolveDarkSaved();
+      return true;
+    });
+
+    const queue = createAppearancePersistenceQueue(save);
+    queue.enqueue('light');
+    queue.enqueue('dark');
+
+    releaseFirst();
+    await darkSaved;
+
+    expect(save).toHaveBeenCalledWith('dark');
+  });
 });
