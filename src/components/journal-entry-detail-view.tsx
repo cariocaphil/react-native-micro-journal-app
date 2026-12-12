@@ -92,11 +92,11 @@ export function JournalEntryDetailView({
         style={({ pressed }) => [
           styles.deleteButton,
           {
-            borderColor: theme.error,
+            borderColor: theme.destructive,
             opacity: isDeleting ? 0.6 : pressed ? 0.85 : 1,
           },
         ]}>
-        <ThemedText type="smallBold" themeColor="error">
+        <ThemedText type="smallBold" themeColor="destructive">
           {isDeleting ? t('common.deleting') : t('common.delete')}
         </ThemedText>
       </Pressable>

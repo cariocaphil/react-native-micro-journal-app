@@ -34,7 +34,7 @@ export function EntryContentInput({
         onChangeText={onChangeText}
         editable={editable}
         placeholder={t('journal.form.contentPlaceholder')}
-        placeholderTextColor={theme.textSecondary}
+        placeholderTextColor={theme.placeholder}
         textAlignVertical="top"
         style={[
           styles.input,

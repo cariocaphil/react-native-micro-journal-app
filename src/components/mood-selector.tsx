@@ -2,6 +2,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { FormFieldError } from '@/components/form-field-error';
+import { pressableOpacity } from '@/components/pressable-opacity';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 import { MOODS, type Mood } from '@/domain/journal/journal-entry';
@@ -44,13 +45,13 @@ export function MoodSelector({
               style={({ pressed }) => [
                 styles.moodOption,
                 {
-                  borderColor: selected ? theme.primary : theme.border,
-                  backgroundColor: selected ? theme.primary : theme.inputBackground,
-                  opacity: pressed ? 0.85 : 1,
+                  borderColor: selected ? theme.selected : theme.border,
+                  backgroundColor: selected ? theme.selected : theme.inputBackground,
+                  opacity: pressableOpacity(pressed, disabled),
                 },
               ]}>
               <ThemedText
-                style={[styles.moodLabel, { color: selected ? theme.onPrimary : theme.text }]}>
+                style={[styles.moodLabel, { color: selected ? theme.onSelected : theme.text }]}>
                 {moodLabel}
               </ThemedText>
             </Pressable>

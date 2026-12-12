@@ -3,24 +3,25 @@ import '@/i18n';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
+import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
-import { useColorScheme } from 'react-native';
 
 import { BiometricAuthProvider } from '@/auth/biometric-auth-provider';
 import { RootNavigator } from '@/components/root-navigator';
-import { Colors } from '@/constants/theme';
+import { Colors, isDarkColorScheme, resolveColorScheme } from '@/constants/theme';
 import { JournalRepositoryProvider } from '@/database/journal-repository-context';
 import { createAppQueryClient } from '@/database/query-client';
+import { useColorScheme } from '@/hooks/use-color-scheme';
 import { JournalQueryCacheGuard } from '@/journal/journal-query-cache-guard';
+import { AppearancePreferenceProvider } from '@/theme/appearance-preference-provider';
 
 // Keep the native splash visible until the journal database is ready (or fails).
 SplashScreen.preventAutoHideAsync();
 
-export default function RootLayout() {
-  const colorScheme = useColorScheme();
-  const scheme = colorScheme === 'dark' ? 'dark' : 'light';
+function RootLayoutNav() {
+  const scheme = resolveColorScheme(useColorScheme());
   const colors = Colors[scheme];
-  const base = scheme === 'dark' ? DarkTheme : DefaultTheme;
+  const base = isDarkColorScheme(scheme) ? DarkTheme : DefaultTheme;
   const [queryClient] = useState(() => createAppQueryClient());
 
   const navigationTheme = {
@@ -31,12 +32,13 @@ export default function RootLayout() {
       background: colors.background,
       card: colors.background,
       text: colors.text,
-      border: colors.textSecondary,
+      border: colors.border,
     },
   };
 
   return (
     <ThemeProvider value={navigationTheme}>
+      <StatusBar style="auto" />
       <JournalRepositoryProvider>
         <QueryClientProvider client={queryClient}>
           <BiometricAuthProvider>
@@ -46,5 +48,13 @@ export default function RootLayout() {
         </QueryClientProvider>
       </JournalRepositoryProvider>
     </ThemeProvider>
+  );
+}
+
+export default function RootLayout() {
+  return (
+    <AppearancePreferenceProvider>
+      <RootLayoutNav />
+    </AppearancePreferenceProvider>
   );
 }

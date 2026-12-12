@@ -5,7 +5,7 @@
 
 Offline-first personal journal app built with [Expo](https://expo.dev), TypeScript, and [Expo Router](https://docs.expo.dev/router/introduction/).
 
-Development follows an incremental PR roadmap. Current focus: **PR #14 — Android App Distribution with EAS Build**. See [ROADMAP.md](ROADMAP.md) for the full plan.
+Development follows an incremental PR roadmap. Current focus: **PR #15 — Dark Mode, Accessibility & UX** (`feature/15-dark-light-mode`). See [ROADMAP.md](ROADMAP.md) for the full plan.
 
 ## Try the app on Android
 
@@ -13,7 +13,7 @@ Download the standalone APK. No Expo account, development environment, or intern
 
 Open this Expo build page on your Android device:
 
-https://expo.dev/accounts/cariocaphil/projects/react-native-micro-journal-app/builds/5ea971e6-4315-4fe5-949d-77f17cc90598
+https://expo.dev/accounts/cariocaphil/projects/react-native-micro-journal-app/builds/f353019f-2180-44c8-8242-99fc67d5a11d
 
 Allow installation from the browser if prompted, then launch **Micro Journal**. No Metro or Expo Go is required afterward.
 
@@ -174,6 +174,7 @@ Automated Jest tests use mocks and `expo-sqlite-mock` / better-sqlite3. The foll
 - End-to-end unlock → journal CRUD → relock on a SQLCipher-enabled binary
 - Standalone preview launch without Metro
 - In-place APK updates that preserve journal entries
+- System / Light / Dark appearance switching and preference persistence after process death (see [Manual verification](#manual-verification-samsung-galaxy--eas) items 9–11)
 
 CI does **not** run EAS builds or install APKs.
 
@@ -267,6 +268,9 @@ These checks are **physical-device** (or emulator) procedures. They are separate
 6. Enable airplane mode — create/list/edit/delete still work offline.
 7. Confirm UI strings still follow the active locale (i18n).
 8. Background the app until it locks; unlock again successfully.
+9. In **Settings → Appearance**, switch System / Light / Dark and confirm the UI, navigation chrome, status bar, and biometric lock update immediately.
+10. With Appearance set to **System**, change the Android system dark/light setting and confirm the app follows it.
+11. Set an explicit Light or Dark preference, force-quit, and reopen — the preference persists.
 
 ### SQLCipher encryption (PR #12 invariants)
 
@@ -293,12 +297,17 @@ Expo Go and `com.cariocaphil.microjournal` are different apps. Journal data crea
 | `src/app/` | Expo Router screens and layouts only |
 | `src/auth/` | Biometric capability + lock provider |
 | `src/components/` | Shared UI components |
-| `src/constants/` | Theme tokens and shared constants |
+| `src/constants/` | Semantic theme color tokens and spacing |
+| `src/theme/` | Appearance preference (System/Light/Dark), AsyncStorage persistence |
 | `src/database/` | SQLite/SQLCipher init, key management, migrations, repository |
 | `src/domain/` | Domain models and Zod validation |
 | `src/hooks/` | Screen/data hooks |
 | `src/journal/` | Journal helpers, query keys, and colocated tests |
 | `src/i18n/` | Translations |
+
+## Appearance
+
+The app follows the device appearance by default (`userInterfaceStyle: automatic`). Users can override to Light or Dark in **Settings**. The preference is stored in AsyncStorage (not the encrypted journal database). `Appearance.setColorScheme` applies the choice so React Native’s `useColorScheme`, navigation chrome, and native dialogs stay aligned.
 
 ## Known limitations
 
@@ -310,7 +319,7 @@ Expo Go and `com.cariocaphil.microjournal` are different apps. Journal data crea
 - Codecov upload is best-effort in CI (`fail_ci_if_error: false`); missing `CODECOV_TOKEN` does not fail quality gates
 - Some Android 12+ OEMs may still allow limited device-to-device transfers despite `allowBackup=false`
 - Biometric lock clears the TanStack Query journal cache but does not wipe all process memory or close the open database connection
-- Google Play publication, iOS distribution, EAS Update / OTA, and CI-triggered EAS builds are out of scope for PR #14
+- Google Play publication, iOS distribution, EAS Update / OTA, and CI-triggered EAS builds remain out of scope for current distribution
 - EAS-managed signing credentials are not stored in this repository; losing or rotating the keystore without a matching update path can block in-place upgrades
 
 ## Learn more
